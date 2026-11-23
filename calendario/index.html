@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07120d" id="themeColorMeta">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cultivo">
+<meta name="description" content="Guía y calendario de cultivo para Ocoyoacac (2,750 m), en interior o exterior: ciclo, año, calculadoras, bitácora y diagnóstico. Funciona sin internet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<title>Calendario de cultivo · Ocoyoacac</title>
+<style>
+/* ═════ TOKENS — NOCHE (por defecto) ═════ */
+:root{
+  --bg:#07120d; --bg2:#0d1f16; --surface:#112a1d; --surface2:#16351f;
+  --border:rgba(60,120,86,.55); --border-s:rgba(86,160,116,.7);
+  --text:#d9eee2; --text2:#a9d4bb; --muted:#7fb094; --soft:#4f8366;
+  --a1:#2fa86a; --a2:#62d891; --a3:#a4f0c4; --on-a:#052012;
+  --gold:#f0b23d; --ok:#3fd18a; --warn:#eeae42; --crit:#f26a73;
+  --helada:#62aaff; --lluvia:#95a4c0; --granizo:#b994ff;
+  --c-sem:#8fa5b4; --c-veg:#2fc08a; --c-flo:#e064b4; --c-sec:#d9962a; --c-cur:#8d74e8;
+  --glass-bg:rgba(10,30,21,.66); --glass-border:rgba(120,210,160,.16); --glass-surface:rgba(14,40,28,.55);
+  --shadow:rgba(0,0,0,.5); --shadow2:rgba(0,0,0,.7);
+  --mesh-1:rgba(47,168,106,.08); --mesh-2:rgba(240,178,61,.05); --mesh-3:rgba(141,116,232,.05);
+  --sans:'Nunito Sans',ui-sans-serif,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --disp:'Nunito',var(--sans);
+  --r-card:22px; --r-inner:16px; --r-chip:999px;
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#eaf6ef; --bg2:#d2ebdc; --surface:#f5fcf8; --surface2:#e6f5ec;
+  --border:rgba(110,170,134,.55); --border-s:rgba(70,140,98,.75);
+  --text:#10281b; --text2:#1c4430; --muted:#3b7455; --soft:#6f9f84;
+  --a1:#1f7a4a; --a2:#2f9f63; --a3:#76d2a0; --on-a:#ffffff;
+  --gold:#b9770e; --ok:#17884a; --warn:#a96a00; --crit:#c62f3a;
+  --helada:#2a7bd1; --lluvia:#6a7c98; --granizo:#7a4fd1;
+  --c-sem:#6d8494; --c-veg:#13926a; --c-flo:#c43f93; --c-sec:#b97812; --c-cur:#6e52cf;
+  --glass-bg:rgba(250,255,252,.74); --glass-border:rgba(255,255,255,.7); --glass-surface:rgba(255,255,255,.5);
+  --shadow:rgba(31,122,74,.1); --shadow2:rgba(31,122,74,.2);
+  --mesh-1:rgba(31,122,74,.08); --mesh-2:rgba(185,119,14,.05); --mesh-3:rgba(110,82,207,.04);
+  color-scheme:light;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;transition:background .6s,color .6s;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 55% at 10% 8%,var(--mesh-1) 0%,transparent 100%),radial-gradient(ellipse 55% 50% at 90% 90%,var(--mesh-2) 0%,transparent 100%),radial-gradient(ellipse 45% 65% at 52% 48%,var(--mesh-3) 0%,transparent 100%)}
+html:has(dialog[open]){overflow:hidden}
+:focus-visible{outline:2px solid var(--a2);outline-offset:3px;border-radius:6px}
+::-webkit-scrollbar{width:6px;height:6px} ::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:3px}
+.app{max-width:900px;margin:0 auto;padding:0 clamp(12px,3vw,24px) calc(96px + env(safe-area-inset-bottom));position:relative;z-index:1}
+button,select,input,textarea{font-family:inherit;color:inherit}
+h1,h2,h3{font-family:var(--disp)}
+p{line-height:1.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ═════ BANNER ═════ */
+.banner{position:relative;width:calc(100% + 2*clamp(12px,3vw,24px));margin:0 calc(-1*clamp(12px,3vw,24px)) clamp(12px,2vw,18px);height:clamp(190px,40vw,250px);border-radius:0 0 28px 28px;overflow:hidden;
+  background:linear-gradient(165deg,#0e2840 0%,#1a4868 60%,#2868a0 100%);transition:background .9s;
+  box-shadow:0 12px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 0 rgba(0,0,0,.2);
+  --r-far:#2a4f6d;--r-mid:#1b3a55;--r-near:#0b1e30;--nieve:rgba(245,250,255,.8);--niebla:rgba(210,232,250,.2)}
+.banner[data-fase="alba"]{--r-far:#4b2c55;--r-mid:#2e1b3f;--r-near:#140b22;--nieve:rgba(255,214,200,.6);--niebla:rgba(255,190,170,.16)}
+.banner[data-fase="manana"]{--r-far:#2b4b6c;--r-mid:#1b3552;--r-near:#0b1d31;--nieve:rgba(255,236,214,.7);--niebla:rgba(220,230,240,.2)}
+.banner[data-fase="dia"]{--r-far:#33628e;--r-mid:#1f466b;--r-near:#0c2740;--nieve:rgba(245,250,255,.8);--niebla:rgba(210,232,250,.2)}
+.banner[data-fase="atardecer"]{--r-far:#5b2b48;--r-mid:#35183a;--r-near:#160a20;--nieve:rgba(255,196,160,.65);--niebla:rgba(255,170,130,.15)}
+.banner[data-fase="crepusculo"]{--r-far:#221a3e;--r-mid:#16112c;--r-near:#0a0819;--nieve:rgba(200,190,240,.45);--niebla:rgba(170,160,220,.12)}
+.banner[data-fase="noche"]{--r-far:#0e1d36;--r-mid:#0a1528;--r-near:#060d1b;--nieve:rgba(220,236,250,.5);--niebla:rgba(170,205,235,.14)}
+.b-stars{position:absolute;inset:0;pointer-events:none;transition:opacity 1.2s;opacity:0}
+.banner[data-fase="noche"] .b-stars,.banner[data-fase="crepusculo"] .b-stars,.banner[data-fase="alba"] .b-stars{opacity:1}
+.b-star{position:absolute;border-radius:50%;background:#d6e8fa;animation:btw var(--d,3s) infinite var(--dl,0s)}
+@keyframes btw{0%,100%{opacity:.08}50%{opacity:.95}}
+.b-cloud{position:absolute;opacity:.12;z-index:1;animation:bcl var(--cd,40s) linear infinite}
+@keyframes bcl{from{transform:translateX(-200px)}to{transform:translateX(calc(100vw + 200px))}}
+.b-sol{position:absolute;z-index:1;width:clamp(26px,3.4vw,40px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);opacity:0;
+  background:radial-gradient(circle at 40% 38%,#fffbe8 0%,#ffe6a3 45%,#ffc25e 100%);
+  box-shadow:0 0 0 6px rgba(255,214,140,.1),0 0 36px 12px rgba(255,200,110,.28),0 0 90px 30px rgba(255,190,100,.1);transition:left 2s,top 2s,opacity 1.2s}
+.b-luna{position:absolute;z-index:1;width:clamp(30px,4vw,46px);height:clamp(30px,4vw,46px);right:clamp(70px,14vw,130px);top:clamp(16px,3vw,28px);opacity:0;transition:opacity 1.2s;filter:drop-shadow(0 0 14px rgba(190,215,240,.35))}
+.banner[data-fase="noche"] .b-luna,.banner[data-fase="crepusculo"] .b-luna,.banner[data-fase="alba"] .b-luna{opacity:1}
+.b-glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 85% 65% at 50% 110%,rgba(98,216,145,.16) 0%,transparent 70%)}
+.b-paisaje{position:absolute;left:0;right:0;bottom:0;height:62%;pointer-events:none;z-index:2}
+.b-capa{position:absolute;left:0;bottom:0;width:100%;will-change:transform}
+.b-capa path{transition:fill 1.4s}
+.b-lejos{height:100%;fill:var(--r-far)} .b-media{height:62%;fill:var(--r-mid)} .b-cerca{height:42%;fill:var(--r-near)}
+.b-nieve{fill:var(--nieve)}
+.b-niebla{position:absolute;left:-10%;right:-10%;pointer-events:none;background:linear-gradient(180deg,transparent,var(--niebla) 45%,transparent);filter:blur(6px);animation:bfog 22s ease-in-out infinite alternate}
+.b-niebla.n1{bottom:34%;height:28%} .b-niebla.n2{bottom:-4%;height:34%;animation-duration:30s;animation-direction:alternate-reverse}
+@keyframes bfog{0%{transform:translateX(-14px) scaleX(1.02)}100%{transform:translateX(14px) scaleX(.98)}}
+.b-content{position:absolute;inset:0;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) clamp(16px,4vw,32px) 0}
+.b-badge{display:inline-flex;align-items:center;gap:8px;font-size:clamp(.66em,.95vw,.78em);font-weight:700;color:#9fe0bd}
+.b-dot{width:8px;height:8px;border-radius:50%;background:#3fd18a;box-shadow:0 0 8px #3fd18a;animation:pulso 2.4s ease-in-out infinite}
+@keyframes pulso{50%{opacity:.45;transform:scale(1.4)}}
+.b-title{font-family:var(--disp);font-size:clamp(1.55em,5.4vw,2.5em);font-weight:900;letter-spacing:-1px;line-height:1.02;margin-top:6px;
+  background:linear-gradient(140deg,#e4fff0 20%,#8fe3b3 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 16px rgba(0,0,0,.3));text-wrap:balance}
+.b-sub{font-size:clamp(.66em,.9vw,.78em);color:#86c4a2;margin-top:6px}
+.b-der{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.b-hora{font-family:var(--disp);font-size:clamp(1.5em,5vw,2.4em);font-weight:300;color:#b9f0d1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b-luz{font-size:clamp(.62em,.85vw,.72em);color:#86c4a2;text-align:right;font-variant-numeric:tabular-nums}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(150,230,185,.28);background:rgba(6,20,13,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#9fe0bd;font-size:19px;cursor:pointer;transition:transform .15s,border-color .25s,box-shadow .25s}
+.iconbtn:active{transform:scale(.92)}
+@media(hover:hover){.iconbtn:hover{border-color:#62d891;box-shadow:0 0 20px rgba(98,216,145,.2)}}
+@supports (animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
+  .b-lejos{animation:pL linear both;animation-timeline:scroll(root);animation-range:0 260px}
+  .b-media{animation:pM linear both;animation-timeline:scroll(root);animation-range:0 260px}
+  .b-content{animation:pT linear both;animation-timeline:scroll(root);animation-range:0 220px}
+  @keyframes pL{to{transform:translateY(26px)}} @keyframes pM{to{transform:translateY(12px)}} @keyframes pT{to{transform:translateY(-14px);opacity:.15}}}}
+
+/* ═════ AVISOS ═════ */
+.aviso{display:none;align-items:center;gap:10px;padding:10px 16px;margin-bottom:12px;border-radius:16px;font-size:.8em;font-weight:700;border:1px solid;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.aviso.show{display:flex}
+.aviso.off{background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn)}
+.toast-box{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:10px 16px;border-radius:14px;font-size:.8em;font-weight:700;border:1px solid color-mix(in srgb,var(--a2) 40%,transparent);background:color-mix(in srgb,var(--a2) 16%,var(--surface));color:var(--a2);transform:translateX(120%);opacity:0;transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .3s;max-width:270px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.vis{transform:none;opacity:1}
+
+/* ═════ MODO ═════ */
+.modo{display:flex;gap:2px;padding:4px;border-radius:var(--r-chip);background:var(--glass-surface);border:1px solid var(--border);margin-bottom:14px;position:sticky;top:max(8px,env(safe-area-inset-top));z-index:20;backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+.modo button{flex:1;min-height:44px;border:0;background:transparent;border-radius:var(--r-chip);font-weight:800;font-size:.9em;color:var(--muted);cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.modo button:active{transform:scale(.96)}
+.modo button[aria-pressed="true"]{background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a);box-shadow:0 4px 14px color-mix(in srgb,var(--a1) 40%,transparent)}
+
+/* ═════ TARJETAS (vidrio) ═════ */
+@keyframes entra{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a2) 50%,transparent),0 4px 16px var(--shadow)}45%{box-shadow:0 0 0 10px transparent,0 8px 32px var(--shadow2)}100%{box-shadow:0 4px 16px var(--shadow),0 20px 52px rgba(0,0,0,.06)}}
+.card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--r-card);padding:clamp(16px,2.4vw,22px) clamp(16px,2.8vw,24px) clamp(16px,2vw,20px);position:relative;overflow:hidden;margin-bottom:clamp(12px,2vw,18px);
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 16px var(--shadow),0 20px 52px rgba(0,0,0,.06);
+  transition:background .55s,border-color .55s,box-shadow .3s,transform .25s cubic-bezier(.34,1.4,.64,1);
+  container-type:inline-size;animation:entra .55s cubic-bezier(.34,1.4,.64,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@supports(backdrop-filter:blur(1px)){.card{backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8)}}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.3),transparent 38%);opacity:.4;mix-blend-mode:soft-light}
+.card::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 22px 22px;opacity:.85;transition:height .3s,filter .3s;background:linear-gradient(90deg,var(--ac1,var(--a1)),var(--ac2,var(--a3)))}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 28px var(--shadow2),0 28px 72px rgba(0,0,0,.1)}.card:hover::after{height:5px;filter:blur(2px) brightness(1.25)}}
+.card.nuevo{animation:glow .75s cubic-bezier(.4,0,.2,1) forwards!important}
+.c-hoy{--ac1:var(--gold);--ac2:var(--a2)} .c-plan{--ac1:var(--a1);--ac2:var(--c-veg)} .c-flo{--ac1:var(--c-flo);--ac2:var(--gold)}
+.c-luz{--ac1:var(--gold);--ac2:var(--a3)} .c-clima{--ac1:var(--helada);--ac2:var(--granizo)} .c-calc{--ac1:var(--c-cur);--ac2:var(--a2)}
+.c-bit{--ac1:var(--c-sem);--ac2:var(--a2)} .c-crit{--ac1:var(--crit);--ac2:var(--warn)}
+.lbl{font-size:clamp(.72em,.86vw,.8em);font-weight:700;color:var(--muted);margin-bottom:8px;line-height:1.2;display:flex;align-items:center;gap:6px}
+.card h2{font-size:clamp(1.05em,1.5vw,1.25em);font-weight:900;letter-spacing:-.3px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .sec-dot{width:8px;height:8px;border-radius:50%;background:var(--a2);box-shadow:0 0 8px var(--a2);flex:none}
+.sub{font-size:.76em;color:var(--soft);font-weight:600}
+.dim{color:var(--muted);font-size:.84em}
+.info-btn{position:relative;width:20px;height:20px;border-radius:50%;border:1px solid var(--soft);background:transparent;color:var(--soft);font-size:.78em;font-weight:800;line-height:1;cursor:pointer;flex:none;transition:border-color .2s,color .2s,background .2s,transform .15s}
+.info-btn::before{content:'';position:absolute;inset:-12px}
+.info-btn:active{transform:scale(.88)}
+@media(hover:hover){.info-btn:hover{border-color:var(--a2);color:var(--a2);background:color-mix(in srgb,var(--a2) 14%,transparent)}}
+
+/* ═════ HERO / ANILLO ═════ */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3vw,24px);align-items:center}
+@media(max-width:380px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.ring{width:clamp(128px,34vw,170px);height:auto;flex:none}
+.ring .pista{stroke:var(--border);fill:none} .ring .prog{fill:none;stroke:url(#gRing);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.ring text{fill:var(--text);font-family:var(--disp)}
+.val{font-family:var(--disp);font-weight:800;font-size:clamp(2.3em,9cqi,3.6em);line-height:.95;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.val .u{font-size:.34em;font-weight:600;color:var(--soft);letter-spacing:0;margin-left:3px}
+.val.flash{animation:vf .42s ease} @keyframes vf{30%{opacity:.25}}
+.etapa-nom{font-family:var(--disp);font-weight:900;font-size:clamp(1.1em,4cqi,1.45em);margin:6px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.74em;font-weight:700;padding:4px 11px;border-radius:var(--r-chip);border:1px solid var(--border);background:var(--glass-surface);color:var(--text2)}
+.chip.ok{color:var(--ok);border-color:var(--ok)} .chip.warn{color:var(--warn);border-color:var(--warn)} .chip.crit{color:var(--crit);border-color:var(--crit)}
+.chip.h{color:var(--helada);border-color:var(--helada)} .chip.l{color:var(--lluvia);border-color:var(--lluvia)} .chip.g{color:var(--granizo);border-color:var(--granizo)}
+
+/* ═════ LÍNEA DE TIEMPO ═════ */
+.gantt{display:flex;height:44px;border-radius:14px;overflow:hidden;border:1px solid var(--border);position:relative;margin:14px 0 6px}
+.gantt .seg{display:flex;align-items:center;justify-content:center;font-size:.64em;font-weight:800;color:#fff;overflow:hidden;white-space:nowrap;position:relative;transform-origin:left;animation:gs .8s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--k)*90ms);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+@keyframes gs{from{transform:scaleX(0);opacity:0}}
+.gantt .hoy{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--gold);border-radius:2px;box-shadow:0 0 10px var(--gold);z-index:3}
+.g-fechas{display:flex;justify-content:space-between;font-size:.68em;color:var(--soft);font-variant-numeric:tabular-nums;font-weight:700}
+.fechas{list-style:none;margin:10px 0}
+.fechas li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);font-size:.88em}
+.fechas li:first-child{border-top:0}
+.fechas .pt{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 20%,transparent)}
+.fechas .fn{flex:1;font-weight:700} .fechas b{font-variant-numeric:tabular-nums;text-align:right}
+.fechas li.pasado{opacity:.5} .fechas li.prox .fn::after{content:' · siguiente';color:var(--gold);font-size:.8em}
+
+/* ═════ ALERTAS ═════ */
+.alerta{margin:8px 0;padding:11px 14px;border-radius:14px;border:1px solid var(--border);font-size:.85em;line-height:1.5;background:var(--glass-surface);position:relative;overflow:hidden}
+.alerta::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--soft)}
+.alerta.crit::before{background:var(--crit)} .alerta.warn::before{background:var(--warn)} .alerta.ok::before{background:var(--ok)} .alerta.info::before{background:var(--a2)}
+.alerta b.k{display:block;font-size:.88em;margin-bottom:2px}
+.alerta.crit b.k{color:var(--crit)} .alerta.warn b.k{color:var(--warn)} .alerta.ok b.k{color:var(--ok)} .alerta.info b.k{color:var(--a2)}
+
+/* ═════ FORMULARIOS ═════ */
+.campo{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.campo label{font-size:.76em;font-weight:700;color:var(--muted)}
+select,input[type=text],input[type=date],input[type=search]{width:100%;min-height:46px;background:var(--glass-surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:1rem;transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus{border-color:var(--a2);box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 22%,transparent);outline:0}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px} .f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.check{display:flex;align-items:center;gap:10px;min-height:46px;font-size:.9em;font-weight:700;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--a1)}
+.btn{min-height:46px;padding:0 20px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a);font-weight:800;font-size:.9em;cursor:pointer;box-shadow:0 4px 14px color-mix(in srgb,var(--a1) 35%,transparent);transition:transform .15s,box-shadow .2s}
+.btn:active{transform:scale(.95)} .btn.sec{background:transparent;color:var(--text);border:1px solid var(--border-s);box-shadow:none;font-weight:700}
+@media(hover:hover){.btn:hover{box-shadow:0 6px 22px color-mix(in srgb,var(--a1) 50%,transparent)}}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ═════ PÍLDORAS SEGMENTADAS ═════ */
+.pills{display:inline-flex;width:fit-content;max-width:100%;gap:2px;padding:4px;border-radius:var(--r-chip);background:var(--glass-surface);border:1px solid var(--border);overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;height:40px;padding:0 15px;border:0;background:transparent;border-radius:var(--r-chip);font-weight:800;font-size:.8em;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,transform .15s}
+.pill:active{transform:scale(.94)}
+.pill.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:var(--on-a);box-shadow:0 3px 12px color-mix(in srgb,var(--a1) 30%,transparent)}
+
+/* ═════ ETAPAS ═════ */
+.sobre{border:1px solid var(--border);border-radius:var(--r-inner);background:var(--glass-surface);margin-bottom:10px;overflow:hidden;position:relative;transition:border-color .3s,box-shadow .3s}
+.sobre::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--st,var(--a2))}
+.sobre[open]{border-color:var(--st,var(--a2));box-shadow:0 6px 24px color-mix(in srgb,var(--st,var(--a2)) 18%,transparent)}
+.sobre summary{list-style:none;cursor:pointer;min-height:58px;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 18px;font-family:var(--disp);font-weight:800;font-size:1em}
+.sobre summary::-webkit-details-marker{display:none}
+.sobre summary::after{content:'+';margin-left:auto;color:var(--soft);font-size:1.4em;transition:transform .25s}
+.sobre[open] summary::after{transform:rotate(45deg)}
+.s-ico{font-size:1.5em;flex:none}
+.nv{font-size:.64em;font-weight:800;padding:2px 9px;border-radius:var(--r-chip);border:1px solid;flex:none;font-family:var(--sans)}
+.nv.l1{color:var(--ok)} .nv.l2{color:var(--warn)} .nv.l3{color:var(--crit)}
+.aqui{font-size:.62em;font-weight:800;padding:2px 9px;border-radius:var(--r-chip);background:var(--gold);color:#1b1200;flex:none;font-family:var(--sans);animation:pulso 2.4s ease-in-out infinite}
+.s-cuerpo{padding:2px 18px 16px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 10px}
+@media(min-width:560px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.dato{background:var(--glass-bg);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+.dato .k{font-size:.66em;color:var(--soft);font-weight:700} .dato .v{font-size:.88em;font-weight:800;margin-top:2px;line-height:1.25}
+.nota{border-left:3px solid var(--a2);padding:8px 12px;margin:8px 0;font-size:.86em;background:var(--glass-surface);border-radius:0 12px 12px 0;line-height:1.5}
+.nota.e{border-left-color:var(--crit)} .nota.x{border-left-color:var(--helada)}
+.verif{display:inline-block;font-size:.66em;font-weight:800;padding:2px 9px;border:1px dashed var(--warn);color:var(--warn);border-radius:var(--r-chip)}
+
+/* ═════ AÑO ═════ */
+.rueda{width:100%;max-width:380px;margin:4px auto;display:block}
+.rueda .seg{cursor:pointer;transform-origin:0 0;animation:bloom .6s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--k)*40ms)}
+@keyframes bloom{from{opacity:0;transform:scale(.8)}}
+.rueda text{fill:var(--text);font-family:var(--sans)}
+.mat{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px}
+.mat th{font-size:.6em;color:var(--soft);font-weight:700;text-align:center}
+.mat th:first-child{width:64px}
+.mat td.rn{font-size:.7em;font-weight:800;line-height:1.15;padding-right:4px}
+.cel{width:100%;min-height:38px;border-radius:9px;border:1.5px solid var(--border);background:var(--glass-surface);cursor:pointer;font-size:.72em;font-weight:800;padding:0;transition:transform .15s}
+.cel:active{transform:scale(.9)}
+.cel.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.cel.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.cel.crit{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 14%,transparent);color:var(--crit)}
+.cel.sel{outline:2px solid var(--gold);outline-offset:1px}
+.mesdet ul{margin:6px 0 6px 18px;font-size:.88em;line-height:1.55}
+.mesdet h3{font-size:1.05em;margin:12px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.curva{width:100%;height:auto;touch-action:none;cursor:crosshair}
+.curva text{fill:var(--soft);font-family:var(--sans);font-size:8px;font-weight:700}
+.curva .leer{fill:var(--text);font-size:9px;font-weight:800}
+.franja svg{width:100%;height:56px;display:block}
+
+/* ═════ CALCULADORAS ═════ */
+.gauge{width:100%;max-width:300px;margin:0 auto;display:block}
+.gauge text{fill:var(--text);font-family:var(--disp)}
+.gauge .aguja{transition:transform 1s cubic-bezier(.34,1.3,.64,1);transform-origin:100px 100px}
+.res{font-family:var(--disp);font-size:1.7em;font-weight:900;margin:4px 0;font-variant-numeric:tabular-nums}
+.barra{position:relative;height:16px;border-radius:9px;background:var(--glass-surface);border:1px solid var(--border);margin:14px 0 6px}
+.barra .ideal{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 35%,transparent);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.barra .marca{position:absolute;top:-6px;width:6px;height:26px;border-radius:3px;background:var(--gold);box-shadow:0 0 10px var(--gold);transform:translateX(-50%);transition:left .8s cubic-bezier(.34,1.3,.64,1)}
+.barra-esc{display:flex;justify-content:space-between;font-size:.66em;color:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
+.mix{display:flex;height:26px;border-radius:10px;overflow:hidden;margin:10px 0;border:1px solid var(--border)}
+.mix span{display:block;height:100%;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.formula{margin-top:10px;border:1px dashed var(--border-s);border-radius:12px;padding:0 12px}
+.formula summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.8em;font-weight:800;color:var(--a2);list-style:none}
+.formula summary::-webkit-details-marker{display:none}
+.formula code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78em;line-height:1.7;color:var(--text2);padding:2px 0 12px;white-space:pre-wrap;word-break:break-word}
+ul.l{margin:6px 0 6px 18px;font-size:.88em;line-height:1.6}
+
+/* ═════ BITÁCORA ═════ */
+.bit-lista{list-style:none;margin-top:10px}
+.bit-lista li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);font-size:.86em}
+.bit-lista .f{font-weight:800;font-variant-numeric:tabular-nums;font-size:.9em}
+.bit-lista .d{color:var(--muted);line-height:1.4}
+.x{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--soft);cursor:pointer;font-size:1.1em}
+@media(hover:hover){.x:hover{color:var(--crit);border-color:var(--crit)}}
+.vacio{text-align:center;padding:22px 10px;color:var(--soft);font-size:.86em;font-weight:600}
+.spark{width:100%;height:auto;margin-top:6px}
+
+/* ═════ CONSULTA ═════ */
+table.t{width:100%;border-collapse:collapse;font-size:.84em}
+table.t th{font-size:.74em;color:var(--soft);font-weight:700;text-align:left;padding:6px}
+table.t td{padding:11px 6px;border-top:1px solid var(--border);vertical-align:top;line-height:1.45}
+.sev{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.glos dt{font-family:var(--disp);font-weight:800;margin-top:12px}
+.glos dd{margin-top:2px;font-size:.88em;line-height:1.5;color:var(--muted)}
+.src-b{font-size:.68em;font-weight:700;padding:1px 9px;border-radius:var(--r-chip);border:1px solid var(--border);color:var(--soft)}
+a{color:var(--a2);font-weight:700}
+
+/* ═════ DIALOG ═════ */
+dialog{margin:auto;color:var(--text);border:1px solid var(--glass-border);background:var(--surface);border-radius:22px;max-width:min(92vw,460px);width:100%;max-height:min(82vh,660px);overflow-y:auto;padding:clamp(20px,4vw,28px);box-shadow:0 20px 60px rgba(0,0,0,.4);overscroll-behavior:contain}
+dialog[open]{animation:entra .3s cubic-bezier(.34,1.4,.64,1)}
+dialog::backdrop{background:rgba(2,10,6,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.d-ico{font-size:2.1em} .d-tit{font-family:var(--disp);font-size:1.3em;font-weight:900;margin:2px 36px 12px 0;text-wrap:balance}
+dialog dt{font-size:.74em;font-weight:800;color:var(--muted);margin-top:14px;margin-bottom:3px}
+dialog dd{font-size:.88em;line-height:1.6;color:var(--text2)}
+.d-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--glass-surface);color:var(--muted);cursor:pointer}
+
+/* ═════ NAV ═════ */
+#navBar{position:fixed;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));z-index:8000;display:flex;background:var(--glass-bg);border-top:1px solid var(--glass-border);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 24px var(--shadow);view-transition-name:nav-cul}
+.nt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:color .22s,transform .15s}
+.nt:active{transform:scale(.9)}
+.nt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nt .ni{padding:4px 18px;border-radius:var(--r-chip);transition:background .25s}
+.nt span.l{font-size:.68em;font-weight:800}
+.nt.on{color:var(--a2)} .nt.on .ni{background:color-mix(in srgb,var(--a2) 18%,transparent)}
+@media(min-width:900px){#navBar{left:50%;right:auto;bottom:16px;width:440px;height:64px;transform:translateX(-50%);border:1px solid var(--glass-border);border-radius:22px;overflow:hidden;box-shadow:0 10px 40px var(--shadow2)}.app{padding-bottom:110px}}
+.vista{display:none} .vista.on{display:block}
+html.vt-t::view-transition-old(root),html.vt-t::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-t::view-transition-old(nav-cul),html.vt-t::view-transition-new(nav-cul){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+
+@media print{body::before,.banner,#navBar,.modo,.iconbtn,.pills,.toast-box,.btn,.info-btn{display:none!important}.vista{display:none!important}.vista.on{display:block!important}body{background:#fff;color:#000}.card{box-shadow:none;border:1px solid #999;background:#fff;backdrop-filter:none;break-inside:avoid;animation:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="toast-box" id="toasts" aria-live="polite"></div>
+<div class="app">
+
+<header class="banner" id="banner" data-fase="dia">
+  <div class="b-stars" id="bStars"></div>
+  <svg class="b-luna" id="bLuna" viewBox="-20 -20 40 40" role="img" aria-label="Fase de la luna"></svg>
+  <div class="b-glow"></div>
+  <svg class="b-cloud" style="top:20%;--cd:48s" viewBox="0 0 120 40" width="120" aria-hidden="true"><ellipse cx="60" cy="28" rx="55" ry="14" fill="#fff"/><ellipse cx="38" cy="22" rx="28" ry="16" fill="#fff"/><ellipse cx="80" cy="20" rx="24" ry="14" fill="#fff"/></svg>
+  <svg class="b-cloud" style="top:42%;--cd:70s;animation-delay:-24s" viewBox="0 0 90 30" width="90" aria-hidden="true"><ellipse cx="45" cy="22" rx="40" ry="10" fill="#fff"/><ellipse cx="28" cy="16" rx="22" ry="13" fill="#fff"/><ellipse cx="62" cy="15" rx="18" ry="11" fill="#fff"/></svg>
+  <div class="b-sol" id="bSol" aria-hidden="true"></div>
+  <div class="b-paisaje" aria-hidden="true">
+    <svg class="b-capa b-lejos" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice"><path d="M0 120 L0 80 C80 72 150 76 230 68 C300 62 360 71 430 63 C520 53 585 47 640 36 C676 27 702 19 732 14 L748 19 L763 12 L781 17 C822 25 852 37 902 47 C962 59 1040 57 1100 65 C1150 71 1180 69 1200 71 L1200 120 Z"/><path class="b-nieve" d="M714 21 C724 16 730 14 732 14 L748 19 L763 12 L781 17 C788 19 796 22 802 25 C790 24 784 27 776 24 C768 28 760 23 752 27 C744 23 736 28 728 24 C722 26 718 24 714 21 Z"/></svg>
+    <div class="b-niebla n1"></div>
+    <svg class="b-capa b-media" viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice"><path d="M0 80 L0 42 C100 32 180 48 280 40 C380 32 440 22 540 30 C640 38 700 48 800 42 C900 36 980 24 1080 32 C1140 37 1180 40 1200 38 L1200 80 Z"/></svg>
+    <svg class="b-capa b-cerca" id="bPinos" viewBox="0 0 1200 60" preserveAspectRatio="xMidYMax slice"><path id="bPinosP" d=""/></svg>
+    <div class="b-niebla n2"></div>
+  </div>
+  <div class="b-content">
+    <div>
+      <div class="b-badge"><span class="b-dot"></span><span id="bEstado">Funciona sin internet</span></div>
+      <h1 class="b-title">Calendario<br>de cultivo</h1>
+      <div class="b-sub">Ocoyoacac · Estado de México · 2,750 msnm</div>
+    </div>
+    <div class="b-der">
+      <button class="iconbtn" id="btnTema" type="button" aria-label="Cambiar entre tema claro y oscuro">◐</button>
+      <div class="b-hora" id="bHora">--:--</div>
+      <div class="b-luz" id="bLuz"></div>
+    </div>
+  </div>
+</header>
+
+<div class="aviso off" id="avOff">📴 Sin conexión. Todo sigue funcionando con lo guardado en el teléfono.</div>
+
+<div class="modo" role="group" aria-label="Modo de cultivo">
+  <button id="mInt" type="button" aria-pressed="true">🏠 Interior</button>
+  <button id="mExt" type="button" aria-pressed="false">🌄 Exterior</button>
+</div>
+
+<!-- INICIO -->
+<section class="vista on" id="v-inicio" aria-label="Inicio">
+  <div class="card c-hoy" id="cardHoy" style="--i:0"></div>
+  <div class="card c-plan" id="cardPlan" style="--i:1">
+    <h2><span class="sec-dot"></span>Mi ciclo <span class="sub" id="planModo"></span><button class="info-btn" data-info="plan" aria-label="Información sobre mi ciclo" type="button">ⓘ</button></h2>
+    <div id="inExt">
+      <div class="f2">
+        <div class="campo"><label for="pTipo">Cultivo</label><select id="pTipo"></select></div>
+        <div class="campo"><label for="pF">Siembra en semillero</label><input type="date" id="pF"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="pCub"> Con cubierta o invernadero</label>
+      <p class="dim" id="pDesc"></p>
+    </div>
+    <div id="inInt" hidden>
+      <div class="campo"><label for="iF">Germinación</label><input type="date" id="iF"></div>
+      <div class="f2">
+        <div class="campo"><label for="iV">Semanas de vegetativo</label><input type="text" inputmode="decimal" id="iV"></div>
+        <div class="campo"><label for="iFl">Semanas de floración</label><input type="text" inputmode="decimal" id="iFl"></div>
+        <div class="campo"><label for="iS">Días de secado</label><input type="text" inputmode="decimal" id="iS"></div>
+        <div class="campo"><label for="iC">Semanas de curado</label><input type="text" inputmode="decimal" id="iC"></div>
+      </div>
+    </div>
+    <div class="gantt" id="gantt" role="img" aria-label="Línea de tiempo del ciclo"></div>
+    <div class="g-fechas"><span id="gIni"></span><span id="gFin"></span></div>
+    <ul class="fechas" id="fechas"></ul>
+    <div id="alertasPlan"></div>
+    <div class="fila"><button class="btn" id="bIcs" type="button">📅 Agregar al calendario (.ics)</button><button class="btn sec" id="bPrint" type="button">🖨 Imprimir</button></div>
+  </div>
+  <div class="card c-clima" id="cardClima" style="--i:2">
+    <h2><span class="sec-dot" style="background:var(--helada);box-shadow:0 0 8px var(--helada)"></span>El año en Ocoyoacac<button class="info-btn" data-info="clima" aria-label="Información sobre el clima del año" type="button">ⓘ</button></h2>
+    <div class="franja"><svg id="franja" viewBox="0 0 360 56" role="img" aria-label="Heladas, lluvias y granizo mes por mes"></svg></div>
+    <div class="chips"><span class="chip h">Heladas 25 oct–15 abr</span><span class="chip l">Lluvias 1 jun–15 oct</span><span class="chip g">Granizo may–sep</span></div>
+  </div>
+  <div class="card c-bit" id="cardBit" style="--i:3">
+    <h2><span class="sec-dot" style="background:var(--c-sem);box-shadow:0 0 8px var(--c-sem)"></span>Bitácora<button class="info-btn" data-info="bit" aria-label="Información sobre la bitácora" type="button">ⓘ</button></h2>
+    <div class="f3">
+      <div class="campo"><label for="bF">Fecha</label><input type="date" id="bF"></div>
+      <div class="campo"><label for="bT">Temp. °C</label><input type="text" inputmode="decimal" id="bT" placeholder="24"></div>
+      <div class="campo"><label for="bH">HR %</label><input type="text" inputmode="decimal" id="bH" placeholder="50"></div>
+    </div>
+    <div class="campo"><label for="bN">Nota</label><input type="text" id="bN" placeholder="Regué 1 L, hojas sanas"></div>
+    <div class="fila" style="margin-top:0"><button class="btn" id="bAdd" type="button">Guardar registro</button><button class="btn sec" id="bCopy" type="button">Copiar como texto</button></div>
+    <div id="bitOut"></div>
+  </div>
+</section>
+
+<!-- ETAPAS -->
+<section class="vista" id="v-etapas" aria-label="Etapas">
+  <div class="pills" id="pillsEt" role="group" aria-label="Filtrar etapas">
+    <button class="pill on" data-g="todas" type="button">Todas</button><button class="pill" data-g="veg" type="button">Semilla y vegetativo</button><button class="pill" data-g="flor" type="button">Floración</button><button class="pill" data-g="post" type="button">Secado y curado</button>
+  </div>
+  <div id="listaEt"></div>
+</section>
+
+<!-- AÑO -->
+<section class="vista" id="v-anio" aria-label="Año">
+  <div class="card c-flo" style="--i:0">
+    <h2><span class="sec-dot" style="background:var(--c-flo);box-shadow:0 0 8px var(--c-flo)"></span>Rueda del año<button class="info-btn" data-info="rueda" aria-label="Información sobre la rueda del año" type="button">ⓘ</button></h2>
+    <p class="dim">De fuera hacia dentro: heladas, lluvias, granizo y calidad de siembra. Toca un mes.</p>
+    <div class="f2" style="margin-top:8px">
+      <div class="campo"><label for="anTipo">Cultivo</label><select id="anTipo"></select></div>
+      <label class="check"><input type="checkbox" id="anCub"> Con cubierta</label>
+    </div>
+    <svg class="rueda" id="rueda" viewBox="-148 -148 296 296" role="group" aria-label="Rueda del año"></svg>
+    <div class="mesdet" id="mesDet"></div>
+  </div>
+  <div class="card c-luz" style="--i:1">
+    <h2><span class="sec-dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>Horas de luz del año<button class="info-btn" data-info="curva" aria-label="Información sobre las horas de luz" type="button">ⓘ</button></h2>
+    <p class="dim" id="curvaTxt"></p>
+    <svg class="curva" id="curva" viewBox="0 0 360 170" role="img" aria-label="Horas de luz de cada día del año con los umbrales de floración"></svg>
+  </div>
+  <div class="card" style="--i:2">
+    <h2><span class="sec-dot"></span>Mejor mes para sembrar</h2>
+    <p class="dim">Siembra en semillero el día 15 de cada mes. Toca una celda para planear con esa fecha.</p>
+    <table class="mat" id="matriz" style="margin-top:8px"></table>
+    <div class="chips"><span class="chip ok">✓ sin riesgo mayor</span><span class="chip warn">! con riesgo</span><span class="chip crit">✕ helada en planta</span></div>
+  </div>
+</section>
+
+<!-- CALCULAR -->
+<section class="vista" id="v-calcular" aria-label="Calculadoras">
+  <div class="card c-calc" style="--i:0">
+    <h2><span class="sec-dot" style="background:var(--c-cur);box-shadow:0 0 8px var(--c-cur)"></span>Aire: DPV y punto de rocío<button class="info-btn" data-info="dpv" aria-label="Información sobre DPV" type="button">ⓘ</button></h2>
+    <div class="f2">
+      <div class="campo"><label for="cT">Temp. °C</label><input type="text" inputmode="decimal" id="cT" value="24"></div>
+      <div class="campo"><label for="cH">HR %</label><input type="text" inputmode="decimal" id="cH" value="50"></div>
+    </div>
+    <div class="campo"><label for="cE">Etapa</label><select id="cE"></select></div>
+    <div id="cOut"></div>
+  </div>
+  <div class="card c-calc" style="--i:1">
+    <h2><span class="sec-dot" style="background:var(--c-cur);box-shadow:0 0 8px var(--c-cur)"></span>Frasco de curado<button class="info-btn" data-info="frasco" aria-label="Información sobre el frasco de curado" type="button">ⓘ</button></h2>
+    <div class="campo"><label for="fH">HR dentro del frasco %</label><input type="text" inputmode="decimal" id="fH" value="62"></div>
+    <div id="fOut"></div>
+  </div>
+  <div class="card c-luz" style="--i:2">
+    <h2><span class="sec-dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>Lámpara LED<button class="info-btn" data-info="led" aria-label="Información sobre la lámpara LED" type="button">ⓘ</button></h2>
+    <div class="f3">
+      <div class="campo"><label for="lW">Potencia real W</label><input type="text" inputmode="decimal" id="lW" value="240"></div>
+      <div class="campo"><label for="lHs">Horas por día</label><select id="lHs"><option value="18">18 (vegetativo)</option><option value="12" selected>12 (floración)</option></select></div>
+      <div class="campo"><label for="lT">$ por kWh</label><input type="text" inputmode="decimal" id="lT" value="1.5"></div>
+    </div>
+    <div id="lOut"></div>
+  </div>
+  <div class="card c-plan" style="--i:3">
+    <h2><span class="sec-dot"></span>Maceta y sustrato<button class="info-btn" data-info="sustrato" aria-label="Información sobre el sustrato" type="button">ⓘ</button></h2>
+    <div class="campo"><label for="sL">Litros de la maceta final</label><input type="text" inputmode="decimal" id="sL" value="25"></div>
+    <div id="sOut"></div>
+  </div>
+</section>
+
+<!-- CONSULTA -->
+<section class="vista" id="v-consulta" aria-label="Consulta">
+  <div class="pills" id="pillsCo" role="group" aria-label="Secciones de consulta">
+    <button class="pill on" data-s="diag" type="button">Diagnóstico</button><button class="pill" data-s="glos" type="button">Glosario</button><button class="pill" data-s="seg" type="button">Seguridad y legal</button><button class="pill" data-s="fuen" type="button">Fuentes</button>
+  </div>
+  <div id="s-diag" class="sec">
+    <div class="pills" id="pillsDg" role="group" aria-label="Categoría de problema"></div>
+    <div class="card c-crit"><div class="campo"><label for="dQ">Buscar síntoma</label><input type="search" id="dQ" placeholder="ej. hojas amarillas"></div><table class="t"><thead><tr><th>Problema</th><th>Señal y causa</th><th>Qué hacer</th></tr></thead><tbody id="diagB"></tbody></table><div id="diagVacio"></div></div>
+  </div>
+  <div id="s-glos" class="sec" hidden>
+    <div class="card"><div class="campo"><label for="gQ">Buscar término</label><input type="search" id="gQ" placeholder="ej. tricoma"></div><dl class="glos" id="gL"></dl></div>
+  </div>
+  <div id="s-seg" class="sec" hidden></div>
+  <div id="s-fuen" class="sec" hidden></div>
+</section>
+
+</div>
+
+<dialog id="dlgInfo" aria-labelledby="dTit">
+  <button class="d-x" id="dX" type="button" aria-label="Cerrar" autofocus>✕</button>
+  <div class="d-ico" id="dIco">ℹ️</div>
+  <h2 class="d-tit" id="dTit"></h2>
+  <dl id="dCuerpo"></dl>
+</dialog>
+
+<nav id="navBar" aria-label="Secciones principales">
+  <button class="nt on" data-v="inicio" type="button"><span class="ni"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><span class="l">Inicio</span></button>
+  <button class="nt" data-v="etapas" type="button"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></span><span class="l">Etapas</span></button>
+  <button class="nt" data-v="anio" type="button"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="l">Año</span></button>
+  <button class="nt" data-v="calcular" type="button"><span class="ni"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg></span><span class="l">Calcular</span></button>
+  <button class="nt" data-v="consulta" type="button"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="l">Consulta</span></button>
+</nav>
+
+<script>
+(function(){
+"use strict";
+/* ═════ CONFIG: lo único que cambia entre instalaciones ═════ */
+var CONFIG={
+  LAT:19.27,
+  RIESGO:{helada:[[10,25],[4,15]],lluvia:[[6,1],[10,15]],granizo:[[5,1],[9,30]]},
+  RIESGO_CUB:{helada:[[11,15],[3,25]]},
+  VOLTAJE:127, FP_LED:0.95, TARIFA_DEF:1.5,
+  AMBIENTE:{ // rangos de uso común; confirmar con la variedad
+    HR_FRASCO:[58,62], HR_FRASCO_MIN:55, HR_FRASCO_MAX:65,
+    DPV:{"Plántula":[0.4,0.8],"Vegetativo":[0.8,1.2],"Floración":[1.0,1.5],"Secado":[0.6,1.0]}
+  },
+  CLAVE:"cal5_"
+};
+
+
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var MES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+var MESL=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function hoy(){var n=new Date();return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))}
+function addD(d,n){return new Date(d.getTime()+n*864e5)}
+function iso(d){return d.toISOString().slice(0,10)}
+function pISO(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))}
+function fmt(d){return d.getUTCDate()+" "+MES[d.getUTCMonth()].toLowerCase()+" "+d.getUTCFullYear()}
+function fmtC(d){return d.getUTCDate()+" "+MES[d.getUTCMonth()].toLowerCase()}
+function doy(d){return Math.round((d-Date.UTC(d.getUTCFullYear(),0,0))/864e5)}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+
+var DIAS_ES=function(d){return cap(DIAS[d.getUTCDay()])+" "+d.getUTCDate()+" de "+MESL[d.getUTCMonth()].toLowerCase()};
+
+
+/* ===== clima fijo de Ocoyoacac ===== */
+var LAT=CONFIG.LAT;
+var RIESGO=CONFIG.RIESGO;
+var RIESGO_CUB=CONFIG.RIESGO_CUB;
+function inWin(d,w){var m=d.getUTCMonth()+1,dd=d.getUTCDate(),a=w[0][0]*100+w[0][1],b=w[1][0]*100+w[1][1],x=m*100+dd;return a<=b?(x>=a&&x<=b):(x>=a||x<=b)}
+function dayLen(d){var N=doy(d),dec=23.44*Math.sin(2*Math.PI*(N-81)/365)*Math.PI/180,p=LAT*Math.PI/180,c=-Math.tan(p)*Math.tan(dec);c=Math.max(-1,Math.min(1,c));return 2*Math.acos(c)*180/Math.PI/15}
+function cobMes(w,m){var n=new Date(Date.UTC(2025,m+1,0)).getUTCDate(),c=0,i;for(i=1;i<=n;i++){if(inWin(new Date(Date.UTC(2025,m,i)),w))c++}return c/n}
+
+/* ===== tipos exterior ===== */
+var TIPOS={
+  auto:{n:"Autofloreciente",cic:100,sem:14,flo:35,desc:"Florece sola por edad, unos 100 días desde germinar."},
+  temp:{n:"Fotoperiodo temprana",thr:12.9,flo:63,sem:21,desc:"Florece cuando el día baja de ~12.9 h y madura en ~9 semanas."},
+  tard:{n:"Fotoperiodo tardía",thr:12.3,flo:84,sem:21,desc:"Florece con días de ~12.3 h o menos y tarda ~12 semanas."}
+};
+function planExt(tipo,g,cub){
+  var T=TIPOS[tipo],t=addD(g,T.sem),fl,co,i,d,a={};
+  if(tipo==="auto"){fl=addD(g,T.flo);co=addD(g,T.cic)}
+  else{d=addD(g,28);for(i=0;i<330;i++){if(dayLen(d)<T.thr)break;d=addD(d,1)}fl=d;co=addD(fl,T.flo)}
+  a.g=g;a.t=t;a.fl=fl;a.co=co;a.se=addD(co,12);a.cu=addD(co,12+28);
+  var hel=cub?RIESGO_CUB.helada:RIESGO.helada,nh=0,nl=0,nflo=0,ng=0;
+  for(d=t;d<=co;d=addD(d,1)){if(inWin(d,hel))nh++;if(inWin(d,RIESGO.granizo))ng++;if(d>=fl){nflo++;if(inWin(d,RIESGO.lluvia))nl++}}
+  a.nh=nh;a.ng=ng;a.fLl=nflo?nl/nflo:0;
+  a.corta=(tipo!=="auto"&&fl.getTime()===addD(g,28).getTime()&&dayLen(fl)<T.thr&&fl.getUTCMonth()<5);
+  a.grado=nh>0?"crit":((!cub&&(a.fLl>0.5||ng>0))?"warn":"ok");
+  return a;
+}
+function alertasExt(a,cub){
+  var o=[];
+  if(a.nh>0)o.push(["crit","Helada en la planta","Hay "+a.nh+" días de helada entre el trasplante y la cosecha. Mueve la siembra o protege la planta en cubierta."]);
+  if(!cub&&a.fLl>0.5)o.push(["warn","Floración en lluvias","El "+Math.round(a.fLl*100)+" % de la floración cae en temporada de lluvias: riesgo alto de botrytis. Considera cubierta o cambiar la fecha."]);
+  if(!cub&&a.ng>0)o.push(["warn","Granizo","Hay "+a.ng+" días de granizo posible mientras la planta está afuera. Ten malla antigranizo lista."]);
+  if(a.corta)o.push(["warn","Día corto","Con tan pocas horas de luz la planta florecerá pequeña, casi sin etapa vegetativa."]);
+  if(!o.length)o.push(["ok","Ventana limpia","Sin helada en planta, lluvia en floración ni granizo marcados con esta fecha y esta cubierta."]);
+  return o;
+}
+
+/* ===== interior ===== */
+function planInt(g,veg,flo,sec,cur){
+  var a={};a.g=g;a.pl=addD(g,5);a.v=addD(a.pl,14);a.f=addD(a.v,veg*7);a.co=addD(a.f,flo*7);a.se=addD(a.co,sec);a.cu=addD(a.se,cur*7);return a;
+}
+function alertasInt(a){
+  var o=[],d,llu=0,fr=0,n=0,sec=0,seco=0;
+  for(d=a.f;d<a.se;d=addD(d,1)){n++;if(inWin(d,RIESGO.lluvia))llu++}
+  if(n&&llu/n>0.5)o.push(["warn","Floración y secado en lluvias","Tu casa ya es húmeda y en lluvias sube más. Pon el deshumidificador antes de abrir el cuarto y vigila la HR de cada día."]);
+  for(d=a.g;d<=addD(a.g,18);d=addD(d,1)){if(inWin(d,RIESGO.helada))fr++}
+  if(fr>0)o.push(["warn","Germinación en frío","Las noches de la fecha rondan 0–5 °C. Usa tapete térmico con termostato en la caja o cold frame calentado."]);
+  for(d=a.se;d<a.cu;d=addD(d,3)){sec++;if(inWin(d,RIESGO.lluvia))seco++}
+  if(sec&&seco/sec>0.5)o.push(["warn","Curado en lluvias","Guarda los frascos en el lugar más seco de la casa y revisa la HR cada día."]);
+  if(!o.length)o.push(["ok","Calendario sin choques","Ninguna etapa cae en lluvias ni en el frío más fuerte."]);
+  return o;
+}
+
+
+
+var CAL=[
+ {c:"Heladas fuertes y aire seco. Noches de 0–5 °C.",ext:["No hay nada que hacer afuera: la helada mata las plántulas.","Planea las fechas con la pestaña Inicio."],int:["Mes seco: el mejor para curar y secar con poca HR.","Si germinas, usa tapete térmico: el cuarto está frío."]},
+ {c:"Heladas y viento. Sigue la temporada seca.",ext:["Compra semillas y sustrato.","Prepara macetas, malla antigranizo y cubierta."],int:["Buen mes para floración: aire seco ayuda con la HR.","Revisa condensación en ventanas por la noche."]},
+ {c:"Heladas hasta abril; días ya más largos.",ext:["Finales de mes: arranca el semillero bajo techo si harás autofloreciente.","Mantén la caja de germinación entre 22 y 26 °C."],int:["Aún frío en la noche; vigila la temperatura de arranque.","Revisa filtros y mangueras del cuarto antes de las lluvias."]},
+ {c:"Última helada hacia el 15. Empieza a calentar.",ext:["Después del 15: endurece las plantas 7 días y trasplanta.","Prepara pantalla contra el viento."],int:["Mes tranquilo para germinar; ya no hace tanto frío.","Revisa el deshumidificador: junio se acerca."]},
+ {c:"Empieza el granizo. Tardes con tormenta.",ext:["Trasplanta con malla antigranizo lista.","Revisa pronóstico antes de dejar plantas afuera."],int:["Empieza a subir la humedad de casa.","Mide HR todos los días en floración."]},
+ {c:"Arrancan las lluvias. Humedad alta y nublado.",ext:["Riesgo de pudrición: ventila, no mojes cogollos.","Con cubierta, abre costados para que corra el aire."],int:["Casa húmeda: deshumidificador encendido en floración y secado.","Curado: frascos en el lugar más seco."]},
+ {c:"Lluvia casi diaria y granizo posible.",ext:["Revisa botrytis cada dos días en la floración.","Cosecha antes de que el cogollo siga mojándose."],int:["Mes más difícil para secar: controla HR del cuarto.","Revisa los frascos a diario."]},
+ {c:"Lluvia fuerte, granizo. Mucha humedad.",ext:["Si hay cogollos, cosecha pronto si llueve seguido.","Cubierta o malla para granizo."],int:["Secado lento y con aire: HR del cuarto 55–60 %.","No guardes flor a medio secar en bolsas."]},
+ {c:"Fin de granizo; lluvias bajan hacia octubre.",ext:["Fotoperiodo: el día corto empuja a florecer; riesgo de cosechar tarde.","Revisa heladas tempranas a final de mes."],int:["Mes razonable para empezar un ciclo con floración en seco.","Revisa el equipo antes de la época fría."]},
+ {c:"Lluvia hasta el 15; helada desde el 25.",ext:["Cosecha todo antes del 25: la helada daña la planta.","Prepara cubierta si aún hay floración."],int:["Empieza la temporada seca: buen momento para floración.","Revisa la temperatura de arranque."]},
+ {c:"Temporada seca y helada. Noches frías.",ext:["Exterior en pausa. Protege cualquier planta con cubierta.","Descansa y planea la siguiente temporada."],int:["Ideal para secado y curado: poca humedad.","Germinación: tapete térmico con termostato."]},
+ {c:"Heladas y aire muy seco.",ext:["Exterior en pausa. Revisa lo que aprendiste de este año.","Compra lo que falte."],int:["Aire seco y frío: vigila que el cuarto no baje de 18 °C de noche.","Mejor época para curado largo."]}
+];
+
+var ET=[
+ {g:"veg",n:"Semilla y germinación",nv:1,dur:"2–7 días",luz:"Oscuridad hasta que brota; luego 18 h",t:"22–26 °C",hr:"70–90 % bajo tapa",rg:"Húmedo, sin charcos",
+  i:"Papel húmedo o taco de coco en un lugar tibio. Un tapete térmico con termostato dentro de tu caja resuelve el frío de la casa.",
+  x:"En Ocoyoacac germina siempre bajo techo: las noches son de 0–5 °C hasta abril. Un cold frame de madera solo sirve con calor extra.",
+  e:"Enterrar a más de 1 cm o encharcar: la semilla se pudre.",v:""},
+ {g:"veg",n:"Plántula",nv:2,dur:"2–3 semanas",luz:"18 h de luz suave",t:"22–25 °C",hr:"65–70 %",rg:"Poco, a la orilla",
+  i:"LED a la altura que diga el fabricante y un ventilador flojo para engrosar el tallo. Riega cuando la capa de arriba seque.",
+  x:"Endurece 7 días antes de sacarla: empieza con 1–2 h de sol y sube cada día.",
+  e:"Sobrerriego con HR alta y poco aire: la plántula se dobla en la base (damping off).",v:""},
+ {g:"veg",n:"Vegetativo",nv:2,dur:"3–8 semanas",luz:"18 h (hasta 24 h)",t:"22–28 °C",hr:"50–65 %",rg:"Cuando la maceta pese poco",
+  i:"Para una planta en 1×1 m, trasplanta a maceta final de 20–30 L y conduce las ramas con LST (doblarlas) para llenar el espacio parejo.",
+  x:"Planta hasta después de la última helada (~15 abr). Fotoperiodo crece con el día largo de mayo a julio.",
+  e:"Dejarla crecer de más: en 12/12 duplica o triplica su altura.",v:"Alturas y semanas: verifica contra tu variedad."},
+ {g:"veg",n:"Transición a floración",nv:2,dur:"1–3 semanas",luz:"12 h luz / 12 h oscuridad",t:"22–26 °C",hr:"45–55 %",rg:"Normal",
+  i:"Cambia el timer a 12/12. La noche tiene que ser oscuridad total: una fuga de luz estresa la planta.",
+  x:"Afuera lo marca el otoño: ver la pestaña Año según la variedad.",
+  e:"Fugas de luz o timer que falla: puede salir hermafrodita.",v:""},
+ {g:"flor",n:"Floración",nv:3,dur:"8–11 semanas (indica), 12+ (sativa)",luz:"12/12",t:"20–26 °C (noche ≥ 18)",hr:"40–50 %",rg:"Moderado, sin mojar cogollos",
+  i:"Aire en movimiento y deshumidificador. Con tu casa húmeda esta es la etapa donde más importa: HR alta en cogollos gordos da botrytis.",
+  x:"En lluvias (jun–oct) pide cubierta. Granizo de mayo a septiembre.",
+  e:"Regar sobre los cogollos o dejar HR sobre 55 % en las últimas semanas.",v:"Semanas: depende de la genética; confirma con el banco de semillas."},
+ {g:"post",n:"Cosecha",nv:2,dur:"1 día",luz:"Oscuridad opcional 24–48 h antes",t:"18–22 °C",hr:"—",rg:"Sin riego",
+  i:"Corta cuando los tricomas con lupa son casi todos lechosos y una parte ámbar.",
+  x:"Cosecha antes del 25 de octubre por la helada y antes de lluvias largas.",
+  e:"Cosechar por calendario sin mirar tricomas.",v:"El porcentaje de ámbar es de consenso, no de Cervantes; verifica."},
+ {g:"post",n:"Secado",nv:2,dur:"10–14 días",luz:"Oscuridad",t:"18–21 °C",hr:"55–60 %",rg:"—",
+  i:"Cuelga las ramas en un cuarto oscuro con aire que no les pegue directo. El secado quita cerca de tres cuartas partes de la humedad. Está listo cuando el tallo fino truena al doblarlo.",
+  x:"En lluvias, seca dentro de casa con deshumidificador; nunca en el patio.",
+  e:"Acelerar con calor o ventilador directo: huele a pasto y fuma áspero.",v:"HR de secado: las fuentes dan de 45 a 60 %. Usa 55–60 % en una casa húmeda y confirma."},
+ {g:"post",n:"Curado",nv:3,dur:"2–8 semanas",luz:"Oscuridad",t:"15–21 °C",hr:"58–62 % en el frasco",rg:"—",
+  i:"Frascos de vidrio llenos a tres cuartas partes. Ábrelos 10–15 min varias veces al día la primera semana, luego una vez al día y luego cada pocos días. El primer periodo reparte la humedad de la flor por parejo.",
+  x:"En lluvias guarda los frascos en el lugar más seco y usa paquetes de humedad bidireccionales a 62 %.",
+  e:"Frasco a más de 65 % de HR: sale moho. Si hay moho, se tira; no se rescata.",v:"El rango 59–63 % viene de una guía de almacenamiento web; Cervantes habla del curado en general."}
+];
+
+var DIAG=[
+ ["Nutrición","Hojas bajas amarillas","Falta nitrógeno, o sobrerriego. Es normal al final de la floración.","Revisa pH del agua y que la maceta seque entre riegos."],
+ ["Nutrición","Puntas quemadas y hoja oscura","Exceso de sales o de fertilizante.","Lava con agua con pH ajustado y baja la dosis."],
+ ["Nutrición","Hojas en garra hacia abajo","Exceso de nitrógeno o sobrerriego.","Espacia riegos y baja el nitrógeno."],
+ ["Nutrición","Hojas en canoa hacia arriba","Calor o luz muy fuerte.","Sube la lámpara o baja la temperatura."],
+ ["Nutrición","Manchas ocre o herrumbre","Falta de calcio o magnesio por pH fuera de rango.","pH del agua: 6.0–7.0 en tierra, 5.5–6.5 en coco."],
+ ["Ambiente","Plantas muy estiradas","Poca luz o lámpara lejos, o calor.","Acerca la luz a la distancia indicada y baja la temperatura."],
+ ["Ambiente","Flores con bananas (hermafrodita)","Luz en la noche, calor o estrés.","Revisa fugas de luz y timer. Quita las bananas a mano."],
+ ["Ambiente","Tallos morados","Genética, o noches frías bajo 15 °C.","Si hay frío, calienta el cuarto de noche."],
+ ["Hongos","Polvo blanco en hojas (cenicilla)","HR alta con poco aire.","Quita hojas afectadas, baja HR y ventila."],
+ ["Hongos","Cogollo gris o café por dentro (botrytis)","HR alta en floración o lluvia sobre cogollos. Grave.","Corta el cogollo y 5 cm alrededor; baja HR bajo 50 %; adelanta cosecha si avanza."],
+ ["Hongos","Plántula caída en la base (damping off)","Exceso de agua con poco aire.","Corta riego, ventila; con varias plántulas, cambia sustrato."],
+ ["Hongos","Manchas blancas peludas en flor curada","Moho en el frasco. Grave.","No se rescata: tírala. Revisa la HR del frasco."],
+ ["Plagas","Puntos blancos y telaraña en el envés (araña roja)","Plaga de ambiente seco y caliente.","Usa lupa. Jabón potásico o neem solo en vegetativo, nunca en floración."],
+ ["Plagas","Rayas plateadas y puntos negros (trips)","Insectos pequeños que raspan la hoja.","Trampas azules y revisa a diario."],
+ ["Plagas","Mosquitos pequeños en la maceta (mosca del hongo)","Sustrato siempre mojado.","Espacia riegos, trampas amarillas, capa de arena arriba."],
+ ["Plagas","Colonias en brotes tiernos (pulgón)","Hormigas suelen cuidarlos.","Controla las hormigas y lava con agua a presión suave. Fuente: Huerto."],
+ ["Plagas","Nubecillas blancas al mover la planta (mosca blanca)","Se instala con aire quieto.","Ventila y usa trampas amarillas. Fuente: Huerto."],
+ ["Plagas","Planta cortada o marchita, larvas blancas en C (gallina ciega)","Larvas en el suelo, en exterior.","Retíralas a mano al preparar la maceta. Fuente: Huerto."]
+];
+
+var GL=[
+ ["Autofloreciente","Variedad que florece por edad, sin cambiar la luz."],
+ ["Botrytis","Moho gris que pudre los cogollos con humedad alta."],
+ ["Cenicilla","Hongo de polvo blanco sobre las hojas."],
+ ["Cogollo","La flor de la planta, ya agrupada."],
+ ["Cold frame","Cajón de madera con tapa transparente para germinar o endurecer plantas."],
+ ["Curado","Maduración lenta de la flor seca en frascos cerrados."],
+ ["Damping off","Plántulas que se pudren en la base por exceso de agua."],
+ ["DPV","Déficit de presión de vapor: mide qué tan seco 'siente' la planta el aire. En kPa."],
+ ["Eructar","Abrir el frasco de curado para renovar el aire."],
+ ["EC","Conductividad eléctrica del agua con nutrientes: cuánta sal lleva."],
+ ["Esqueje","Trozo de tallo que se corta para enraizar y dar una planta igual."],
+ ["Estirón","Crecimiento rápido de la planta justo después del cambio a 12/12."],
+ ["Feminizada","Semilla que casi siempre da plantas hembra."],
+ ["Fotoperiodo","Horas de luz por día. También el tipo de variedad que florece según ellas."],
+ ["Germinación","Momento en que la semilla brota."],
+ ["Hermafrodita","Planta con flor macho y hembra; poliniza y arruina la cosecha."],
+ ["HR","Humedad relativa del aire, en %."],
+ ["Indica","Grupo de variedades bajas, de floración corta."],
+ ["LST","Entrenamiento de bajo estrés: doblar ramas para abrir la planta sin cortar."],
+ ["Perlita","Roca volcánica expandida que airea el sustrato."],
+ ["pH","Acidez del agua o sustrato; fuera de rango la planta no absorbe bien."],
+ ["Plántula","Planta joven con sus primeras hojas verdaderas."],
+ ["PPFD","Cantidad de luz útil que llega a la planta."],
+ ["Sativa","Grupo de variedades altas, de floración larga."],
+ ["Sexar","Identificar si la planta es macho o hembra."],
+ ["Sustrato","Material donde crece la raíz: tierra, coco, perlita."],
+ ["Tricomas","Pelitos con resina de la flor. Se miran con lupa para saber cuándo cosechar."],
+ ["Vegetativo","Etapa de crecimiento de tallo y hojas, antes de florecer."],
+ ["12/12","Doce horas de luz y doce de oscuridad: inicia la floración."],
+ ["18/6","Dieciocho horas de luz y seis de oscuridad: etapa de crecimiento."]
+];
+
+/* ═════ estado ═════ */
+var modo=ls(CONFIG.CLAVE+"modo")==="ext"?"ext":"int";
+var ST={ext:{tipo:"auto",cub:false,f:null},int:{f:null,veg:5,flo:9,sec:12,cur:4}};
+var BIT=[];
+try{var s1=JSON.parse(ls(CONFIG.CLAVE+"ext")||"null");if(s1)ST.ext=Object.assign(ST.ext,s1);var s2=JSON.parse(ls(CONFIG.CLAVE+"int")||"null");if(s2)ST.int=Object.assign(ST.int,s2);var s3=JSON.parse(ls(CONFIG.CLAVE+"bit")||"null");if(Array.isArray(s3))BIT=s3}catch(e){}
+function guarda(){ls(CONFIG.CLAVE+"modo",modo);ls(CONFIG.CLAVE+"ext",JSON.stringify(ST.ext));ls(CONFIG.CLAVE+"int",JSON.stringify(ST.int));ls(CONFIG.CLAVE+"bit",JSON.stringify(BIT))}
+var H=hoy();
+function siembraDef(){var y=H.getUTCFullYear(),d=new Date(Date.UTC(y,3,20));if(d<H)d=new Date(Date.UTC(y+1,3,20));return iso(d)}
+if(!ST.ext.f)ST.ext.f=siembraDef();
+if(!ST.int.f)ST.int.f=iso(H);
+var anSel=H.getUTCMonth(),anTipo="auto",anCub=false;
+function num(v,def){var n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:(def===undefined?NaN:def)}
+
+/* ═════ toasts y ⓘ ═════ */
+function toast(msg){var c=$("#toasts"),t=document.createElement("div");t.className="toast";t.textContent=msg;c.appendChild(t);requestAnimationFrame(function(){t.classList.add("vis")});setTimeout(function(){t.classList.remove("vis");setTimeout(function(){t.remove()},420)},2800)}
+function pulsa(id){var e=document.getElementById(id);if(!e)return;e.classList.remove("nuevo");void e.offsetWidth;e.classList.add("nuevo")}
+var INFO={
+ plan:{i:"📅",t:"Mi ciclo",q:"Las fechas clave de tu cultivo, de la siembra al curado, calculadas con el clima fijo de Ocoyoacac.",c:"Exterior: suma días a la siembra según el tipo de planta y revisa si cada tramo cae en helada, lluvia o granizo. Interior: suma las semanas que tú eliges.",r:"Autofloreciente ~100 días desde germinar. Fotoperiodo temprana ~9 semanas de floración, tardía ~12.",v:"Si una alerta sale roja, mueve la fecha o activa la cubierta. Ajusta las semanas a lo que diga tu variedad."},
+ clima:{i:"🌄",t:"El año en Ocoyoacac",q:"Los tres riesgos de clima del lugar, mes por mes. Cada barra es más intensa cuanto más del mes está en esa temporada.",c:"Fechas fijas: helada del 25 oct al 15 abr, lluvias del 1 jun al 15 oct, granizo de mayo a septiembre.",r:"Son aproximaciones de tus observaciones, no datos de estación.",v:"Anota tus fechas reales de primera y última helada cada año y corrígelas en CONFIG."},
+ bit:{i:"📓",t:"Bitácora",q:"Un registro diario de temperatura, humedad y notas. Se guarda solo en este teléfono.",c:"Cada registro queda en el almacenamiento del navegador. La gráfica une tus últimos registros.",r:"Interior: 20–26 °C de día; HR según la etapa.",v:"Si borras los datos del sitio se pierde. Usa Copiar como texto para respaldar."},
+ rueda:{i:"🎡",t:"Rueda del año",q:"Los doce meses en círculo: los tres anillos externos son riesgos de clima y el interno dice qué tan buena es la siembra ese mes.",c:"Para cada mes simula una siembra el día 15 del cultivo elegido y revisa helada en planta, lluvia en floración y granizo.",r:"Verde sin riesgo mayor, ámbar con riesgo, rojo helada en la planta.",v:"Con cubierta se ignoran lluvia y granizo y la helada se acorta tres semanas por lado."},
+ curva:{i:"☀️",t:"Horas de luz del año",q:"Cuántas horas de sol hay cada día en Ocoyoacac. Las plantas de fotoperiodo florecen cuando el día baja de su umbral.",c:"Fórmula astronómica estándar para 19.27° N: declinación solar y ángulo horario. No considera la sierra.",r:"Entre 10.7 h en diciembre y 13.4 h en junio. Temprana florece bajo 12.9 h, tardía bajo 12.3 h.",v:"Las horas reales de luz directa son menos por montañas y nubes."},
+ dpv:{i:"💨",t:"DPV y punto de rocío",q:"El DPV mide qué tan seco siente la planta el aire. El punto de rocío es la temperatura a la que el aire empieza a mojar las superficies.",c:"DPV = 0.6108·e^(17.27·T/(T+237.3))·(1−HR/100). Rocío con la fórmula de Magnus.",r:"Plántula 0.4–0.8 kPa, vegetativo 0.8–1.2, floración 1.0–1.5, secado 0.6–1.0.",v:"DPV bajo con HR alta es riesgo de hongos. Si el rocío está cerca de la temperatura, habrá condensación."},
+ frasco:{i:"🫙",t:"Frasco de curado",q:"La humedad dentro del frasco donde curas la flor seca.",c:"Se mide con un higrómetro pequeño dentro del frasco cerrado, unas horas después de abrirlo.",r:"58 a 62 %. Bajo 55 % está seco; sobre 65 % hay riesgo de moho.",v:"Si huele a amoníaco o hay manchas blancas peludas, saca todo. El moho no se rescata."},
+ led:{i:"💡",t:"Lámpara LED",q:"Cuánta energía y dinero gasta tu lámpara, y cuánta corriente toma del circuito.",c:"kWh = W × horas × 30 / 1000. Corriente = W / (V × fp). Costo = kWh × tarifa.",r:"Para 1×1 m, de 250 a 400 W reales de LED en floración. Un circuito continuo no pasa del 80 % del interruptor.",v:"Mide la potencia real con pinza. Usa protección diferencial si el cuarto es húmedo."},
+ sustrato:{i:"🪴",t:"Maceta y sustrato",q:"La mezcla de referencia para una maceta final y cuánta agua dar por riego.",c:"Reparte el volumen en 50 % sustrato, 25 % fibra de coco y 25 % perlita. Riego de 10 a 20 % del volumen.",r:"20–30 L para una planta en 1×1 m.",v:"Debe drenar un poco en cada riego. Si el agua se queda arriba, falta perlita."}
+};
+function abreInfo(k){var d=INFO[k];if(!d)return;$("#dIco").textContent=d.i;$("#dTit").textContent=d.t;$("#dCuerpo").innerHTML="<dt>Qué es</dt><dd>"+esc(d.q)+"</dd><dt>Cómo se calcula</dt><dd>"+esc(d.c)+"</dd><dt>Rango normal</dt><dd>"+esc(d.r)+"</dd><dt>Qué revisar si falla</dt><dd>"+esc(d.v)+"</dd>";var dl=$("#dlgInfo");if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
+
+/* ═════ banner: fase del día, sol, luna, pinos ═════ */
+function fase(h){if(h>=5&&h<7)return"alba";if(h>=7&&h<9)return"manana";if(h>=9&&h<17)return"dia";if(h>=17&&h<19)return"atardecer";if(h>=19&&h<21)return"crepusculo";return"noche"}
+var GRAD={alba:"linear-gradient(165deg,#1a0a2e 0%,#5a2050 35%,#c86030 65%,#e89840 100%)",manana:"linear-gradient(165deg,#0a1e38 0%,#1a3a58 50%,#c87830 80%,#e8a840 100%)",dia:"linear-gradient(165deg,#0e2840 0%,#1a4868 60%,#2868a0 100%)",atardecer:"linear-gradient(165deg,#180828 0%,#5a1838 35%,#c84820 60%,#e86818 100%)",crepusculo:"linear-gradient(165deg,#0a0818 0%,#1a1030 50%,#28184a 100%)",noche:"linear-gradient(165deg,#030814 0%,#060e20 50%,#0a1428 100%)"};
+function edadLuna(d){var jd=d.getTime()/864e5+2440587.5;var a=(jd-2451550.1)%29.530588853;return a<0?a+29.530588853:a}
+function nomLuna(a){var p=a/29.530588853;if(p<.03||p>.97)return"Luna nueva";if(p<.22)return"Creciente";if(p<.28)return"Cuarto creciente";if(p<.47)return"Gibosa creciente";if(p<.53)return"Luna llena";if(p<.72)return"Gibosa menguante";if(p<.78)return"Cuarto menguante";return"Menguante"}
+function lunaSVG(a){var r=16,p=a/29.530588853,k=Math.cos(2*Math.PI*p),rx=(r*Math.abs(k)).toFixed(2),crec=p<.5,d;
+  if(crec)d="M0 "+(-r)+" A"+r+" "+r+" 0 0 1 0 "+r+" A"+rx+" "+r+" 0 0 "+(k>0?0:1)+" 0 "+(-r);
+  else d="M0 "+(-r)+" A"+r+" "+r+" 0 0 0 0 "+r+" A"+rx+" "+r+" 0 0 "+(k>0?1:0)+" 0 "+(-r);
+  return'<circle r="'+r+'" fill="#1c2c3e"/><path d="'+d+'" fill="#eaf3fb"/><circle r="'+r+'" fill="none" stroke="rgba(220,235,250,.25)"/>'}
+function pinosPath(){var s=11,x,p="",rnd=function(){s=(s*9301+49297)%233280;return s/233280};
+  for(x=-10;x<1210;x+=7+rnd()*9){var h=14+rnd()*40,w=3+h*.17,b=60;p+="M"+(x-w).toFixed(1)+" "+b+" L"+x.toFixed(1)+" "+(b-h).toFixed(1)+" L"+(x+w).toFixed(1)+" "+b+" Z "}
+  return p+"M0 60 L0 52 L1200 52 L1200 60 Z"}
+function pintaBanner(){
+  var n=new Date(),h=n.getHours(),m=n.getMinutes(),b=$("#banner"),f=fase(h);
+  b.setAttribute("data-fase",f);b.style.background=GRAD[f];
+  $("#bHora").textContent=("0"+h).slice(-2)+":"+("0"+m).slice(-2);
+  $("#bLuz").innerHTML=dayLen(H).toFixed(1)+" h de luz hoy<br>"+nomLuna(edadLuna(n))+" · "+Math.round((1-Math.cos(2*Math.PI*edadLuna(n)/29.530588853))/2*100)+" %";
+  $("#bLuna").innerHTML=lunaSVG(edadLuna(n));
+  var sol=$("#bSol"),t=h+m/60,fr=(t-6)/13;
+  if(fr>=0&&fr<=1){sol.style.opacity="1";sol.style.left=(8+fr*78)+"%";sol.style.top=(64-Math.sin(fr*Math.PI)*46)+"%"}else sol.style.opacity="0";
+  var tc=$("#themeColorMeta");if(tc)tc.setAttribute("content",document.documentElement.getAttribute("data-theme")==="dark"?"#07120d":"#eaf6ef");
+}
+function estrellas(){var c=$("#bStars"),i,s,z;for(i=0;i<60;i++){s=document.createElement("div");s.className="b-star";z=Math.random()*1.8+.4;s.style.cssText="width:"+z+"px;height:"+z+"px;top:"+(Math.random()*68)+"%;left:"+(Math.random()*100)+"%;--d:"+(Math.random()*3+2).toFixed(1)+"s;--dl:"+(Math.random()*4).toFixed(1)+"s";c.appendChild(s)}}
+
+/* ═════ franja del año ═════ */
+function pintaFranja(){
+  var s="",m,w=30,px;
+  for(m=0;m<12;m++){var x=m*w;
+    s+='<rect x="'+x+'" y="0" width="'+(w-2)+'" height="13" rx="4" fill="var(--helada)" opacity="'+(0.12+0.88*cobMes(CONFIG.RIESGO.helada,m)).toFixed(2)+'"/>';
+    s+='<rect x="'+x+'" y="16" width="'+(w-2)+'" height="13" rx="4" fill="var(--lluvia)" opacity="'+(0.12+0.88*cobMes(CONFIG.RIESGO.lluvia,m)).toFixed(2)+'"/>';
+    s+='<rect x="'+x+'" y="32" width="'+(w-2)+'" height="13" rx="4" fill="var(--granizo)" opacity="'+(0.12+0.88*cobMes(CONFIG.RIESGO.granizo,m)).toFixed(2)+'"/>';
+    s+='<text x="'+(x+(w-2)/2)+'" y="54" font-size="7.5" font-weight="700" text-anchor="middle" fill="var(--soft)" style="font-family:var(--sans)">'+MES[m]+'</text>'}
+  px=(H.getUTCMonth()+(H.getUTCDate()-1)/31)*w;
+  s+='<path d="M'+px+' -2 V46" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/><circle cx="'+px+'" cy="-1" r="2.6" fill="var(--gold)"/>';
+  $("#franja").innerHTML=s}
+
+/* ═════ ciclo: etapas, hoy, anillo ═════ */
+var COLE={sem:"var(--c-sem)",veg:"var(--c-veg)",flo:"var(--c-flo)",sec:"var(--c-sec)",cur:"var(--c-cur)"};
+function etapasCiclo(){
+  if(modo==="ext"){var E=ST.ext,a=planExt(E.tipo,pISO(E.f),E.cub);
+    return {a:a,al:alertasExt(a,E.cub),ev:evExt(a,E.tipo),seg:[
+      {k:"sem",n:"Semillero",i:a.g,f:a.t,et:0},{k:"veg",n:"Vegetativo",i:a.t,f:a.fl,et:2},{k:"flo",n:"Floración",i:a.fl,f:a.co,et:4},{k:"sec",n:"Secado",i:a.co,f:a.se,et:6},{k:"cur",n:"Curado",i:a.se,f:a.cu,et:7}]}}
+  var I=ST.int,b=planInt(pISO(I.f),I.veg,I.flo,I.sec,I.cur);
+  return {a:b,al:alertasInt(b),ev:evInt(b),seg:[
+    {k:"sem",n:"Germinación",i:b.g,f:b.pl,et:0},{k:"sem",n:"Plántula",i:b.pl,f:b.v,et:1},{k:"veg",n:"Vegetativo",i:b.v,f:b.f,et:2},{k:"flo",n:"Floración",i:b.f,f:b.co,et:4},{k:"sec",n:"Secado",i:b.co,f:b.se,et:6},{k:"cur",n:"Curado",i:b.se,f:b.cu,et:7}]}}
+function dias(a,b){return Math.round((b-a)/864e5)}
+function flashVal(el,txt){if(el.textContent===String(txt))return;el.textContent=txt;el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+var ULT=null;
+function pintaHoy(){
+  var C=etapasCiclo(),seg=C.seg,ini=seg[0].i,fin=seg[seg.length-1].f,tot=Math.max(1,dias(ini,fin)),
+      dia=dias(ini,H)+1,cur=null,prox=null,i;
+  for(i=0;i<seg.length;i++){if(H>=seg[i].i&&H<seg[i].f){cur=seg[i];break}}
+  var estado,big,suf,pct;
+  if(H<ini){estado="Empieza pronto";big=dias(H,ini);suf="días para empezar";pct=0}
+  else if(H>=fin){estado="Ciclo terminado";big=tot;suf="días en total";pct=1}
+  else{estado=cur.n;big=dia;suf="de "+tot+" días";pct=(H-ini)/(fin-ini)}
+  C.ev.forEach(function(e){if(!prox&&e.f>H)prox=e});
+  var m=H.getUTCMonth(),c=CAL[m],chips="";
+  if(inWin(H,CONFIG.RIESGO.helada))chips+='<span class="chip h">❄ Temporada de helada</span>';
+  if(inWin(H,CONFIG.RIESGO.lluvia))chips+='<span class="chip l">🌧 Temporada de lluvias</span>';
+  if(inWin(H,CONFIG.RIESGO.granizo))chips+='<span class="chip g">🧊 Granizo posible</span>';
+  if(!chips)chips='<span class="chip ok">Sin riesgos marcados</span>';
+  var R=54,L=2*Math.PI*R,off=L*(1-pct);
+  var h='<div class="lbl">Hoy · '+esc(DIAS_ES(H))+'<button class="info-btn" data-info="plan" aria-label="Información sobre el ciclo" type="button">ⓘ</button></div>'
+   +'<div class="hero"><svg class="ring" viewBox="0 0 140 140" role="img" aria-label="'+esc(estado+": "+big+" "+suf)+'"><defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs><circle class="pista" cx="70" cy="70" r="'+R+'" stroke-width="10"/><circle class="prog" id="ringP" cx="70" cy="70" r="'+R+'" stroke-width="10" stroke-dasharray="'+L.toFixed(1)+'" stroke-dashoffset="'+L.toFixed(1)+'" transform="rotate(-90 70 70)"/><text x="70" y="74" text-anchor="middle" font-size="30" font-weight="800" id="ringN">'+big+'</text><text x="70" y="92" text-anchor="middle" font-size="9" font-weight="700" style="fill:var(--soft)">'+esc(suf)+'</text></svg>'
+   +'<div><div class="etapa-nom">'+esc(estado)+'</div>'
+   +(prox?'<p class="dim">Siguiente: <b>'+esc(prox.t)+'</b> en '+dias(H,prox.f)+' '+(dias(H,prox.f)===1?'día':'días')+'.</p>':'<p class="dim">No quedan hitos pendientes.</p>')
+   +'<div class="chips">'+chips+'</div></div></div>'
+   +'<p style="margin-top:12px;font-size:.9em">'+esc(c.c)+'</p><ul class="l">'+(c[modo]||[]).map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul>';
+  var el=$("#cardHoy");el.innerHTML=h;
+  var rp=$("#ringP");if(rp)requestAnimationFrame(function(){requestAnimationFrame(function(){rp.style.strokeDashoffset=off.toFixed(1)})});
+  return C;
+}
+function pintaGantt(C){
+  var seg=C.seg,ini=seg[0].i,fin=seg[seg.length-1].f,tot=Math.max(1,dias(ini,fin)),h="",k=0;
+  seg.forEach(function(s){var d=Math.max(1,dias(s.i,s.f));h+='<div class="seg" style="--k:'+(k++)+';width:'+(d/tot*100)+'%;background:'+COLE[s.k]+'" title="'+esc(s.n)+': '+d+' días">'+(d/tot>0.09?esc(s.n):"")+'</div>'});
+  if(H>=ini&&H<=fin)h+='<div class="hoy" style="left:'+((H-ini)/(fin-ini)*100)+'%"></div>';
+  $("#gantt").innerHTML=h;$("#gIni").textContent=fmtC(ini);$("#gFin").textContent=fmtC(fin);
+  var ev=C.ev,pr=null;ev.forEach(function(e){if(!pr&&e.f>=H)pr=e});
+  var colk=["sem","sem","veg","flo","sec","cur"];
+  $("#fechas").innerHTML=ev.map(function(e,i){var cls=(e.f<H?"pasado":(e===pr?"prox":""));var col=COLE[modo==="ext"?["sem","veg","flo","flo","sec","cur"][i]:["sem","sem","veg","flo","flo","sec","cur"][i]]||"var(--a2)";return'<li class="'+cls+'"><span class="pt" style="background:'+col+';color:'+col+'"></span><span class="fn">'+esc(e.t)+'</span><b>'+fmt(e.f)+'</b></li>'}).join("");
+  $("#alertasPlan").innerHTML=C.al.map(function(x){return'<div class="alerta '+x[0]+'"><b class="k">'+esc(x[1])+'</b>'+esc(x[2])+'</div>'}).join("");
+  evActual=C.ev;
+}
+function evExt(a,tipo){
+  var T=TIPOS[tipo],e=[
+   {f:a.g,t:"Siembra en semillero",d:"Germinación bajo techo, 22–26 °C."},
+   {f:a.t,t:"Trasplante afuera",d:"Endurece 7 días antes. Revisa pronóstico."},
+   {f:a.fl,t:"Empieza floración",d:tipo==="auto"?"Por edad de la planta.":"Por día corto."},
+   {f:a.co,t:"Cosecha",d:"Revisa tricomas con lupa."},
+   {f:a.se,t:"Fin de secado",d:"El tallo hace 'crac' al doblarlo."},
+   {f:a.cu,t:"Curado mínimo listo",d:"Prueba y sigue curando si quieres."}];
+  return e;
+}
+function evInt(a){
+  return [
+   {f:a.g,t:"Germinación",d:"Tapete térmico 22–26 °C."},
+   {f:a.pl,t:"Plántula",d:"18 h de luz suave."},
+   {f:a.v,t:"Vegetativo",d:"18 h de luz; conduce con LST."},
+   {f:a.f,t:"Cambio a 12/12",d:"Empieza floración. Oscuridad total de noche."},
+   {f:a.co,t:"Cosecha",d:"Revisa tricomas con lupa."},
+   {f:a.se,t:"Fin de secado",d:"Pasa a frascos."},
+   {f:a.cu,t:"Curado mínimo listo",d:"Prueba y sigue curando si quieres."}];
+}
+
+var evActual=[];
+function descargaICS(){
+  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Calendario de cultivo//ES","CALSCALE:GREGORIAN"];
+  evActual.forEach(function(e,i){var d=iso(e.f).replace(/-/g,""),n=iso(addD(e.f,1)).replace(/-/g,"");
+    L.push("BEGIN:VEVENT","UID:cal4-"+d+"-"+i+"@cultivo","DTSTAMP:"+iso(H).replace(/-/g,"")+"T000000Z","DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+n,"SUMMARY:"+e.t.replace(/[,;]/g," "),"DESCRIPTION:"+e.d.replace(/[,;]/g," "),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Mañana: "+e.t.replace(/[,;]/g," "),"END:VALARM","END:VEVENT");});
+  L.push("END:VCALENDAR");
+  var b=new Blob([L.join("\r\n")],{type:"text/calendar"}),u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download="cultivo-"+modo+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1500);
+}
+
+
+function pintaPlan(){var C=pintaHoy();pintaGantt(C);pintaEtapas(gFiltro);pintaBit()}
+
+/* ═════ etapas (fichas) ═════ */
+var ICO=["🌰","🌱","🌿","🔄","🌸","✂️","🍂","🫙"],COLET=["sem","sem","veg","veg","flo","flo","sec","cur"];
+var gFiltro="todas";
+function etapaActual(){var C=etapasCiclo(),i;for(i=0;i<C.seg.length;i++){if(H>=C.seg[i].i&&H<C.seg[i].f){var s=C.seg[i];if(s.et===4&&dias(s.i,H)<14)return[3,4];return[s.et]}}return[]}
+function pintaEtapas(g){
+  gFiltro=g;var cur=etapaActual();
+  $("#listaEt").innerHTML=ET.map(function(x,idx){return{x:x,idx:idx}}).filter(function(o){return g==="todas"||o.x.g===g}).map(function(o,j){var x=o.x;
+    return'<details class="sobre" style="--st:'+COLE[COLET[o.idx]]+';animation:entra .5s both;animation-delay:'+(j*50)+'ms"'+(j===0&&g!=="todas"?" open":"")+'><summary><span class="s-ico">'+ICO[o.idx]+'</span><span>'+esc(x.n)+'</span><span class="nv l'+x.nv+'">'+["","Fácil","Atención","Crítica"][x.nv]+'</span>'+(cur.indexOf(o.idx)>-1?'<span class="aqui">Estás aquí</span>':'')+'</summary><div class="s-cuerpo">'
+     +'<div class="grid4"><div class="dato"><div class="k">Duración</div><div class="v">'+esc(x.dur)+'</div></div><div class="dato"><div class="k">Luz</div><div class="v">'+esc(x.luz)+'</div></div><div class="dato"><div class="k">Temperatura</div><div class="v">'+esc(x.t)+'</div></div><div class="dato"><div class="k">Humedad</div><div class="v">'+esc(x.hr)+'</div></div></div>'
+     +'<p style="font-size:.88em"><b>Riego:</b> '+esc(x.rg)+'</p><div class="nota"><b>Interior.</b> '+esc(x.i)+'</div><div class="nota x"><b>Exterior en Ocoyoacac.</b> '+esc(x.x)+'</div><div class="nota e"><b>Error común.</b> '+esc(x.e)+'</div>'
+     +(x.v?'<p><span class="verif">Verificar</span> <span class="dim">'+esc(x.v)+'</span></p>':'')+'</div></details>'}).join("")}
+
+/* ═════ año: rueda, curva de luz, matriz ═════ */
+function gradoMes(tipo,m,cub){var y=H.getUTCFullYear();return planExt(tipo,new Date(Date.UTC(y,m,15)),cub).grado}
+var COL={ok:"var(--ok)",warn:"var(--warn)",crit:"var(--crit)"};
+function ang(i,k){return ((i+k)/12)*Math.PI*2-Math.PI/2}
+function arc(r0,r1,a0,a1){var p=function(r,a){return (r*Math.cos(a)).toFixed(1)+" "+(r*Math.sin(a)).toFixed(1)},la=(a1-a0)>Math.PI?1:0;return "M"+p(r1,a0)+" A"+r1+" "+r1+" 0 "+la+" 1 "+p(r1,a1)+" L"+p(r0,a1)+" A"+r0+" "+r0+" 0 "+la+" 0 "+p(r0,a0)+"Z"}
+
+function pintaRueda(){
+  var g="",m,a0,a1,am,c,n;
+  for(m=0;m<12;m++){a0=ang(m,0)+.015;a1=ang(m,1)-.015;am=(a0+a1)/2;
+    g+='<g class="seg" style="--k:'+m+'" tabindex="0" role="button" data-m="'+m+'" aria-label="'+MESL[m]+'"><path d="'+arc(30,125,a0,a1)+'" fill="transparent"/>';
+    g+='<path d="'+arc(104,120,a0,a1)+'" fill="var(--helada)" opacity="'+(0.12+0.88*cobMes(CONFIG.RIESGO.helada,m)).toFixed(2)+'"/>';
+    g+='<path d="'+arc(86,102,a0,a1)+'" fill="var(--lluvia)" opacity="'+(0.12+0.88*cobMes(CONFIG.RIESGO.lluvia,m)).toFixed(2)+'"/>';
+    g+='<path d="'+arc(68,84,a0,a1)+'" fill="var(--granizo)" opacity="'+(0.12+0.88*cobMes(CONFIG.RIESGO.granizo,m)).toFixed(2)+'"/>';
+    c=gradoMes(anTipo,m,anCub);
+    g+='<path d="'+arc(44,64,a0,a1)+'" fill="'+COL[c]+'" opacity=".88"/>';
+    g+='<text pointer-events="none" x="'+(Math.cos(am)*134).toFixed(1)+'" y="'+(Math.sin(am)*134).toFixed(1)+'" text-anchor="middle" dominant-baseline="central" font-size="'+(m===anSel?11:9)+'" font-weight="'+(m===anSel?800:600)+'">'+MES[m]+'</text></g>';
+    if(m===anSel)g+='<path d="'+arc(42,122,a0,a1)+'" fill="none" stroke="var(--gold)" stroke-width="2.6" pointer-events="none"/>'}
+  n=H.getUTCMonth()+(H.getUTCDate()-1)/31;var at=ang(n,0);
+  g+='<path d="M'+(Math.cos(at)*40).toFixed(1)+' '+(Math.sin(at)*40).toFixed(1)+' L'+(Math.cos(at)*124).toFixed(1)+' '+(Math.sin(at)*124).toFixed(1)+'" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="3 2" pointer-events="none"/>';
+  g+='<text pointer-events="none" x="0" y="-2" text-anchor="middle" font-size="15" font-weight="900" style="font-family:var(--disp)">'+MESL[anSel]+'</text><text pointer-events="none" x="0" y="14" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--gold)">'+(anSel===H.getUTCMonth()?"este mes":"")+'</text>';
+  $("#rueda").innerHTML=g}
+function pintaMesDet(){
+  var c=CAL[anSel],r=gradoMes(anTipo,anSel,anCub),txt={ok:"Siembra sin riesgo mayor",warn:"Siembra con riesgo",crit:"Helada en planta"}[r],
+   a=planExt(anTipo,new Date(Date.UTC(H.getUTCFullYear(),anSel,15)),anCub),al=alertasExt(a,anCub);
+  $("#mesDet").innerHTML='<h3>'+MESL[anSel]+' <span class="chip '+r+'">'+txt+'</span></h3><p style="font-size:.9em">'+esc(c.c)+'</p><p class="dim">Con siembra el 15: trasplante '+fmtC(a.t)+', floración '+fmtC(a.fl)+', cosecha '+fmtC(a.co)+'.</p><h3>Exterior</h3><ul>'+c.ext.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul><h3>Interior</h3><ul>'+c.int.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul>'+al.map(function(x){return'<div class="alerta '+x[0]+'"><b class="k">'+esc(x[1])+'</b>'+esc(x[2])+'</div>'}).join("")}
+function pintaMatriz(){
+  var h='<tr><th></th>'+MES.map(function(m){return"<th>"+m+"</th>"}).join("")+'</tr>';
+  Object.keys(TIPOS).forEach(function(k){h+='<tr><td class="rn">'+esc(TIPOS[k].n.replace("Fotoperiodo ","Foto. ").replace("Autofloreciente","Auto"))+'</td>';
+    for(var m=0;m<12;m++){var c=gradoMes(k,m,anCub);h+='<td><button class="cel '+c+(k===anTipo&&m===anSel?" sel":"")+'" data-t="'+k+'" data-m="'+m+'" type="button" aria-label="'+esc(TIPOS[k].n)+' sembrado en '+MESL[m]+': '+{ok:"sin riesgo mayor",warn:"con riesgo",crit:"helada en planta"}[c]+'">'+{ok:"✓",warn:"!",crit:"✕"}[c]+'</button></td>'}
+    h+='</tr>'});
+  $("#matriz").innerHTML=h}
+/* curva de horas de luz: umbrales, riesgos y lectura táctil */
+var CV={W:360,H:170,l:26,r:8,t:12,b:22,y0:10.4,y1:13.7};
+function cx(i){return CV.l+i/364*(CV.W-CV.l-CV.r)}
+function cy(v){return CV.t+(CV.y1-v)/(CV.y1-CV.y0)*(CV.H-CV.t-CV.b)}
+function disparo(thr){var d,i,y=H.getUTCFullYear();for(i=0;i<365;i++){d=new Date(Date.UTC(y,0,1+i));if(d.getUTCMonth()>=5&&doy(d)>172&&dayLen(d)<thr)return d}return null}
+function pintaCurva(){
+  var y=H.getUTCFullYear(),s="",i,d,p="",v;
+  var wins=[["helada",CONFIG.RIESGO.helada,"var(--helada)"],["lluvia",CONFIG.RIESGO.lluvia,"var(--lluvia)"]];
+  for(i=0;i<365;i++){d=new Date(Date.UTC(y,0,1+i));
+    if(inWin(d,CONFIG.RIESGO.helada))s+='<rect x="'+cx(i).toFixed(1)+'" y="'+(CV.H-CV.b-5)+'" width="1.1" height="5" fill="var(--helada)" opacity=".8"/>';
+    if(inWin(d,CONFIG.RIESGO.lluvia))s+='<rect x="'+cx(i).toFixed(1)+'" y="'+(CV.H-CV.b-11)+'" width="1.1" height="5" fill="var(--lluvia)" opacity=".8"/>';
+    v=dayLen(d);p+=(i?"L":"M")+cx(i).toFixed(1)+" "+cy(v).toFixed(1)+" "}
+  var g="";[11,12,13].forEach(function(v){g+='<path d="M'+CV.l+' '+cy(v).toFixed(1)+' H'+(CV.W-CV.r)+'" stroke="var(--border)" stroke-width=".6" stroke-dasharray="2 3"/><text x="'+(CV.l-4)+'" y="'+(cy(v)+3).toFixed(1)+'" text-anchor="end">'+v+' h</text>'});
+  var ms="";for(i=0;i<12;i++){ms+='<text x="'+cx(doy(new Date(Date.UTC(y,i,15)))-1).toFixed(1)+'" y="'+(CV.H-6)+'" text-anchor="middle">'+MES[i]+'</text>'}
+  var th="";[["temp",12.9,"var(--c-flo)","Temprana 12.9 h"],["tard",12.3,"var(--c-cur)","Tardía 12.3 h"]].forEach(function(t){
+    th+='<path d="M'+CV.l+' '+cy(t[1]).toFixed(1)+' H'+(CV.W-CV.r)+'" stroke="'+t[2]+'" stroke-width="1.2" stroke-dasharray="5 3"/><text x="'+(CV.W-CV.r-2)+'" y="'+(cy(t[1])-3).toFixed(1)+'" text-anchor="end" style="fill:'+t[2]+'">'+t[3]+'</text>';
+    var dd=disparo(t[1]);if(dd)th+='<circle cx="'+cx(doy(dd)-1).toFixed(1)+'" cy="'+cy(t[1]).toFixed(1)+'" r="3.4" fill="'+t[2]+'"/>'});
+  var hoyI=doy(H)-1;
+  s=g+s+'<path d="'+p+'L'+cx(364).toFixed(1)+' '+(CV.H-CV.b)+' L'+cx(0).toFixed(1)+' '+(CV.H-CV.b)+' Z" fill="url(#gCv)" opacity=".5"/><path d="'+p+'" fill="none" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:dibuja 1.6s .2s cubic-bezier(.4,0,.2,1) forwards"/>'+th+ms
+   +'<g id="cvLee" style="display:none"><path id="cvL" d="" stroke="var(--text)" stroke-width=".8"/><circle id="cvD" r="3.6" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.4"/><text id="cvT" class="leer" text-anchor="middle"></text></g>'
+   +'<circle cx="'+cx(hoyI).toFixed(1)+'" cy="'+cy(dayLen(H)).toFixed(1)+'" r="4.2" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.6"/>';
+  $("#curva").innerHTML='<defs><linearGradient id="gCv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold)"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>'+s;
+  var t1=disparo(12.9),t2=disparo(12.3);
+  $("#curvaTxt").textContent="Hoy hay "+dayLen(H).toFixed(1)+" h de luz. "+(t1?"Una temprana empieza a florecer afuera hacia el "+fmtC(t1)+(t2?" y una tardía hacia el "+fmtC(t2):"")+".":"")+" Toca la curva para leer cualquier día."}
+function curvaLee(ev){var svg=$("#curva"),r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*CV.W,i=Math.max(0,Math.min(364,Math.round((x-CV.l)/(CV.W-CV.l-CV.r)*364))),d=new Date(Date.UTC(H.getUTCFullYear(),0,1+i)),v=dayLen(d);
+  $("#cvLee").style.display="";$("#cvL").setAttribute("d","M"+cx(i).toFixed(1)+" "+CV.t+" V"+(CV.H-CV.b));$("#cvD").setAttribute("cx",cx(i).toFixed(1));$("#cvD").setAttribute("cy",cy(v).toFixed(1));
+  var tx=Math.max(50,Math.min(CV.W-50,cx(i)));$("#cvT").setAttribute("x",tx.toFixed(1));$("#cvT").setAttribute("y",(CV.t+6));$("#cvT").textContent=fmtC(d)+" · "+v.toFixed(2)+" h"}
+function pintaAnio(){pintaRueda();pintaMesDet();pintaMatriz();pintaCurva()}
+
+/* ═════ calculadoras ═════ */
+function svp(T){return 0.6108*Math.exp(17.27*T/(T+237.3))}
+function arcG(r,a0,a1){var p=function(a){return(100+r*Math.cos(a)).toFixed(1)+" "+(100-r*Math.sin(a)).toFixed(1)};return"M"+p(a0)+" A"+r+" "+r+" 0 0 1 "+p(a1)}
+function pintaAire(){
+  var T=num($("#cT").value),h=num($("#cH").value),e=$("#cE").value,r=CONFIG.AMBIENTE.DPV[e];
+  if(!isFinite(T)||!isFinite(h)||h<=0||h>100){$("#cOut").innerHTML='<div class="alerta warn"><b class="k">Falta un dato</b>Escribe temperatura y una HR entre 1 y 100 %.</div>';return}
+  var v=svp(T)*(1-h/100),a=17.27,b=237.3,al=Math.log(h/100)+a*T/(b+T),dp=b*al/(a-al),ok=v>=r[0]&&v<=r[1],MX=2.5;
+  var ang=function(x){return Math.PI-Math.min(Math.max(x,0),MX)/MX*Math.PI};
+  var deg=-90+Math.min(Math.max(v,0),MX)/MX*180;
+  $("#cOut").innerHTML='<svg class="gauge" viewBox="0 0 200 136" role="img" aria-label="DPV '+v.toFixed(2)+' kilopascales"><path d="'+arcG(80,Math.PI,0)+'" fill="none" stroke="var(--border)" stroke-width="14" stroke-linecap="round"/><path d="'+arcG(80,ang(r[0]),ang(r[1]))+'" fill="none" stroke="var(--ok)" stroke-width="14" stroke-linecap="round" opacity=".85"/><g class="aguja" style="transform:rotate('+deg.toFixed(1)+'deg)"><path d="M100 100 L100 30" stroke="var(--gold)" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="100" cy="100" r="6" fill="var(--gold)"/><text x="100" y="130" text-anchor="middle" font-size="20" font-weight="900">'+v.toFixed(2)+' kPa</text><text x="14" y="114" font-size="8" style="fill:var(--soft)">0</text><text x="186" y="114" text-anchor="end" font-size="8" style="fill:var(--soft)">2.5</text></svg>'
+   +'<p style="text-align:center"><span class="chip '+(ok?"ok":"warn")+'">'+(ok?"✓ Dentro del rango":"! Fuera del rango")+'</span> <span class="dim">objetivo de '+e.toLowerCase()+': '+r[0]+'–'+r[1]+' kPa</span></p>'
+   +'<p style="margin-top:8px">Punto de rocío: <b>'+dp.toFixed(1)+' °C</b>. '+(T-dp<3?'<b style="color:var(--crit)">Muy cerca de la temperatura del aire: habrá condensación.</b>':'Margen de '+(T-dp).toFixed(1)+' °C antes de condensar.')+'</p>'
+   +(e==="Floración"&&h>55?'<div class="alerta crit"><b class="k">Riesgo de botrytis</b>HR sobre 55 % en floración: baja la humedad antes de que llegue a los cogollos.</div>':'')
+   +'<details class="formula"><summary>📐 Ver fórmula</summary><code>DPV = 0.6108 · e^(17.27·T/(T+237.3)) · (1 − HR/100)\nPVS = 0.6108 · e^(17.27·'+T+'/('+T+'+237.3)) = '+svp(T).toFixed(3)+' kPa\nDPV = '+svp(T).toFixed(3)+' · (1 − '+h+'/100) = '+v.toFixed(2)+' kPa\nMagnus: α = ln(HR/100) + 17.27·T/(237.3+T) = '+al.toFixed(3)+'\nRocío = 237.3·α/(17.27 − α) = '+dp.toFixed(1)+' °C</code></details>'}
+function pintaFrasco(){
+  var h=num($("#fH").value),A=CONFIG.AMBIENTE,r;
+  if(!isFinite(h)||h<=0||h>100){$("#fOut").innerHTML='<div class="alerta warn"><b class="k">Falta un dato</b>Escribe la HR del frasco, entre 1 y 100 %.</div>';return}
+  if(h<A.HR_FRASCO_MIN)r=["warn","Muy seco","Mete un paquete a 62 % o deja el frasco abierto un rato con flor menos seca para rehidratar."];
+  else if(h<=A.HR_FRASCO[1]+1)r=["ok","Rango bueno","Entre 58 y 62 % es lo habitual para curar y guardar."];
+  else if(h<=A.HR_FRASCO_MAX)r=["warn","Alto","Abre el frasco más tiempo y revisa a diario."];
+  else r=["crit","Riesgo de moho","Saca la flor, sécala en un cuarto con poca HR y huele que no haya amoníaco. Si hay manchas, tírala."];
+  var lo=40,hi=75,pos=function(v){return(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*100};
+  $("#fOut").innerHTML='<div class="barra"><div class="ideal" style="left:'+pos(A.HR_FRASCO[0])+'%;width:'+(pos(A.HR_FRASCO[1])-pos(A.HR_FRASCO[0]))+'%"></div><div class="marca" style="left:'+pos(h)+'%"></div></div><div class="barra-esc"><span>40 %</span><span>58–62 % ideal</span><span>75 %</span></div><div class="alerta '+r[0]+'"><b class="k">'+r[1]+' · '+h+' %</b>'+r[2]+'</div>'}
+function pintaLed(){
+  var w=num($("#lW").value),hh=num($("#lHs").value),t=num($("#lT").value,CONFIG.TARIFA_DEF);
+  if(!isFinite(w)||w<=0){$("#lOut").innerHTML='<div class="alerta warn"><b class="k">Falta un dato</b>Escribe la potencia real de la lámpara en watts.</div>';return}
+  var kwh=w*hh*30/1000,A=w/(CONFIG.VOLTAJE*CONFIG.FP_LED);
+  $("#lOut").innerHTML='<div class="f2"><div class="dato"><div class="k">Consumo al mes</div><div class="res">'+kwh.toFixed(0)+' kWh</div></div><div class="dato"><div class="k">Costo al mes</div><div class="res">$'+(kwh*t).toFixed(0)+'</div></div></div><p style="margin-top:8px">Corriente a '+CONFIG.VOLTAJE+' V: <b>'+A.toFixed(1)+' A</b>. En circuito continuo, el interruptor debe ser de al menos <b>'+(A/0.8).toFixed(1)+' A</b>.</p><p class="dim">Para 1×1 m, de orientación 250–400 W reales de LED en floración. Con el cuarto húmedo, alimenta con protección diferencial.</p><details class="formula"><summary>📐 Ver fórmula</summary><code>kWh = W · h · 30 / 1000 = '+w+' · '+hh+' · 30 / 1000 = '+kwh.toFixed(1)+'\nCosto = kWh · tarifa = '+kwh.toFixed(1)+' · '+t+' = $'+(kwh*t).toFixed(0)+'\nI = W / (V · fp) = '+w+' / ('+CONFIG.VOLTAJE+' · '+CONFIG.FP_LED+') = '+A.toFixed(2)+' A\nInterruptor ≥ I / 0.8 = '+(A/0.8).toFixed(1)+' A</code></details>'}
+function pintaSust(){
+  var L=num($("#sL").value);
+  if(!isFinite(L)||L<=0){$("#sOut").innerHTML='<div class="alerta warn"><b class="k">Falta un dato</b>Escribe los litros de la maceta.</div>';return}
+  var mix=[["Sustrato o tierra de buena calidad",50,"#8a5a34"],["Fibra de coco",25,"#a98350"],["Perlita",25,"#cfccbb"]];
+  $("#sOut").innerHTML='<div class="mix">'+mix.map(function(m){return'<span style="width:'+m[1]+'%;background:'+m[2]+'" title="'+m[0]+'"></span>'}).join("")+'</div><ul class="l">'+mix.map(function(m){return"<li>"+m[0]+": <b>"+(L*m[1]/100).toFixed(1)+" L</b> ("+m[1]+" %)</li>"}).join("")+'</ul><p>Cada riego: <b>'+(L*0.1).toFixed(1)+' a '+(L*0.2).toFixed(1)+' L</b>, con un poco de drenaje.</p><p class="dim">Mezcla de referencia, no de Cervantes. Para 1×1 m con una planta, 20–30 L es lo habitual.</p><details class="formula"><summary>📐 Ver fórmula</summary><code>Sustrato = '+L+' · 50 % = '+(L*.5).toFixed(1)+' L\nCoco = '+L+' · 25 % = '+(L*.25).toFixed(1)+' L\nPerlita = '+L+' · 25 % = '+(L*.25).toFixed(1)+' L\nRiego = '+L+' · (10 a 20 %) = '+(L*.1).toFixed(1)+' a '+(L*.2).toFixed(1)+' L</code></details>'}
+
+/* ═════ bitácora ═════ */
+function spark(rows,key,col,lbl){
+  var pts=rows.filter(function(r){return isFinite(r[key])});if(pts.length<2)return"";
+  var W=320,Hh=70,mn=Math.min.apply(null,pts.map(function(r){return r[key]})),mx=Math.max.apply(null,pts.map(function(r){return r[key]}));if(mx===mn){mx+=1;mn-=1}
+  var d=pts.map(function(r,i){return(i?"L":"M")+(8+i/(pts.length-1)*(W-16)).toFixed(1)+" "+(8+(mx-r[key])/(mx-mn)*(Hh-16)).toFixed(1)}).join(" ");
+  return'<div class="lbl" style="margin:10px 0 0">'+lbl+' <span class="sub">'+mn.toFixed(0)+'–'+mx.toFixed(0)+'</span></div><svg class="spark" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Gráfica de '+lbl+'"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map(function(r,i){return'<circle cx="'+(8+i/(pts.length-1)*(W-16)).toFixed(1)+'" cy="'+(8+(mx-r[key])/(mx-mn)*(Hh-16)).toFixed(1)+'" r="2.8" fill="'+col+'"/>'}).join("")+'</svg>'}
+function pintaBit(){
+  var rows=BIT.slice().sort(function(a,b){return a.f<b.f?-1:1});
+  if(!rows.length){$("#bitOut").innerHTML='<div class="vacio">Aún no hay registros. Anota temperatura, humedad y lo que hiciste hoy: en una semana vas a ver tu cuarto con otros ojos.</div>';return}
+  var last=rows.slice(-14);
+  $("#bitOut").innerHTML=spark(last,"t","var(--gold)","Temperatura °C")+spark(last,"h","var(--helada)","Humedad %")
+   +'<ul class="bit-lista">'+rows.slice().reverse().slice(0,12).map(function(r){return'<li><span class="f">'+fmtC(pISO(r.f))+'</span><span class="d">'+(isFinite(r.t)?'<b>'+r.t+' °C</b> ':'')+(isFinite(r.h)?'<b>'+r.h+' %</b> ':'')+esc(r.n||"")+'</span><button class="x" data-del="'+r.id+'" type="button" aria-label="Borrar registro del '+fmtC(pISO(r.f))+'">✕</button></li>'}).join("")+'</ul>'}
+function addBit(){
+  var f=$("#bF").value||iso(H),t=num($("#bT").value),h=num($("#bH").value),n=$("#bN").value.trim();
+  if(!isFinite(t)&&!isFinite(h)&&!n){toast("Escribe al menos temperatura, humedad o una nota");return}
+  if(isFinite(h)&&(h<0||h>100)){toast("La HR debe estar entre 0 y 100 %");return}
+  BIT.push({id:Date.now(),f:f,t:isFinite(t)?t:null,h:isFinite(h)?h:null,n:n});guarda();
+  $("#bT").value="";$("#bH").value="";$("#bN").value="";pintaBit();pulsa("cardBit");toast("Registro guardado")}
+function textoBit(){return BIT.slice().sort(function(a,b){return a.f<b.f?-1:1}).map(function(r){return r.f+" · "+(r.t!=null?r.t+" °C · ":"")+(r.h!=null?r.h+" % · ":"")+(r.n||"")}).join("\n")}
+
+/* ═════ consulta ═════ */
+var dgCat="Todas";
+function pintaDiag(){
+  var cats=["Todas","Nutrición","Ambiente","Hongos","Plagas"],q=($("#dQ").value||"").trim().toLowerCase();
+  $("#pillsDg").innerHTML=cats.map(function(c){return'<button class="pill'+(c===dgCat?" on":"")+'" data-c="'+c+'" type="button">'+c+'</button>'}).join("");
+  var col={Nutrición:"var(--warn)",Ambiente:"var(--helada)",Hongos:"var(--c-cur)",Plagas:"var(--crit)"};
+  var L=DIAG.filter(function(d){return(dgCat==="Todas"||d[0]===dgCat)&&(!q||(d[1]+" "+d[2]+" "+d[3]).toLowerCase().indexOf(q)>-1)});
+  $("#diagB").innerHTML=L.map(function(d){return'<tr><td><span class="sev" style="background:'+col[d[0]]+'"></span><b>'+esc(d[1])+'</b><br><span class="src-b">'+esc(d[0])+'</span></td><td>'+esc(d[2])+'</td><td>'+esc(d[3])+'</td></tr>'}).join("");
+  $("#diagVacio").innerHTML=L.length?"":'<div class="vacio">Ningún problema coincide. Prueba con otra palabra o cambia la categoría.</div>'}
+function pintaGlos(){var q=$("#gQ").value.trim().toLowerCase();$("#gL").innerHTML=GL.filter(function(g){return!q||g[0].toLowerCase().indexOf(q)>-1||g[1].toLowerCase().indexOf(q)>-1}).map(function(g){return"<dt>"+esc(g[0])+"</dt><dd>"+esc(g[1])+"</dd>"}).join("")||'<div class="vacio">Sin resultados.</div>'}
+function pintaSeg(){
+  $("#s-seg").innerHTML='<div class="card"><h2>Seguridad en casa</h2>'
+  +'<div class="alerta crit"><b class="k">NIÑOS Y MASCOTAS</b>Plantas, flor, frascos y cualquier producto van bajo llave y fuera de su alcance. Un cuarto con llave es parte de la instalación.</div>'
+  +'<div class="alerta warn"><b class="k">ELECTRICIDAD Y HUMEDAD</b>Lámpara, deshumidificador y ventilador en circuito con protección diferencial, cables fuera del piso mojado y clavijas a más de 30 cm del suelo. Calcula la corriente en Calcular. Revisa el artículo de NOM-001-SEDE que aplique a ubicaciones húmedas en tu edición.</div>'
+  +'<div class="alerta warn"><b class="k">FUEGO</b>Timers y extensiones con capacidad mayor a la carga; nunca cubras la lámpara ni dejes ropa cerca.</div>'
+  +'<div class="alerta info"><b class="k">PRODUCTOS</b>No apliques jabón, neem ni otros productos sobre la flor. Úsalos solo en vegetativo.</div></div>'
+  +'<div class="card"><h2>Marco legal en México</h2><p>Según la SCJN y la COFEPRIS, el autoconsumo lúdico de cannabis no está prohibido para personas adultas que cuenten con la autorización sanitaria correspondiente. Esa autorización no permite venta, distribución ni comercialización.</p><p>Sin esa autorización la situación es distinta. Esto no es asesoría legal: confirma tu caso con un abogado o con la COFEPRIS.</p><p class="dim">Fuentes: <a href="https://www.internet2.scjn.gob.mx/red2/comunicados/comunicado.asp?id=8516" rel="noopener">SCJN, comunicado 097/2026</a> · <a href="https://amp.milenio.com/politica/scjn-avala-permisos-cofepris-autoconsumo-ludico-cannabis" rel="noopener">Milenio sobre el posicionamiento de COFEPRIS</a></p></div>';
+}
+
+function pintaFuentes(){
+  $("#s-fuen").innerHTML='<div class="card"><h2>De dónde sale cada cosa</h2>'
+  +'<p><b>Cervantes (Jorge Cervantes, Marijuana Horticulture).</b> El libro no está en el proyecto, así que esta versión no cita páginas. Lo que se apoya en extractos públicos de su obra es la lógica general de secado y curado; lo demás son rangos de consenso. Todo lo que marqué <span class="verif">Verificar</span> debes contrastarlo con tu ejemplar.</p>'
+  +'<p><b>Cultivar un huerto para Dummies.</b> Tampoco está en el proyecto. Sirve de modelo para el estilo de fichas y para tomar cuidados generales; las plagas generales vienen del Huerto de esta misma carpeta y están marcadas.</p>'
+  +'<p><b>Web.</b> Humedad de almacenamiento 59–63 % (guía de almacenamiento, PAX). Secado: fuentes que van de 45 a 60 % de HR. Marco legal: SCJN y COFEPRIS, 2026.</p>'
+  +'<p><b>Clima de Ocoyoacac.</b> Heladas, lluvias y granizo son fechas fijas que tomé de tus observaciones anteriores; afínalas con tus propios registros cada año.</p>'
+  +'<p class="dim">Luz del día calculada para 19.27° N con la fórmula astronómica estándar, sin considerar la altitud ni la sierra.</p></div>';
+}
+
+
+
+/* ═════ navegación, modo y tema ═════ */
+var VISTAS=["inicio","etapas","anio","calcular","consulta"];
+function vista(v,sinPush){
+  var f=function(){$$(".vista").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});$$(".nt").forEach(function(b){var on=b.dataset.v===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});window.scrollTo(0,0)};
+  if(!sinPush)try{history.replaceState(null,"","#"+v)}catch(e){}
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches){document.documentElement.classList.add("vt-t");var t=document.startViewTransition(f);t.finished.then(function(){document.documentElement.classList.remove("vt-t")},function(){document.documentElement.classList.remove("vt-t")})}else f()}
+function aplicaInputs(){
+  $("#pTipo").value=ST.ext.tipo;$("#pF").value=ST.ext.f;$("#pCub").checked=!!ST.ext.cub;$("#pDesc").textContent=TIPOS[ST.ext.tipo].desc;
+  $("#iF").value=ST.int.f;$("#iV").value=ST.int.veg;$("#iFl").value=ST.int.flo;$("#iS").value=ST.int.sec;$("#iC").value=ST.int.cur}
+function setModo(m,sinToast){modo=m;$("#mInt").setAttribute("aria-pressed",m==="int");$("#mExt").setAttribute("aria-pressed",m==="ext");$("#inInt").hidden=m!=="int";$("#inExt").hidden=m!=="ext";$("#planModo").textContent=m==="int"?"· interior":"· exterior";guarda();pintaPlan();pulsa("cardPlan");if(!sinToast)toast(m==="int"?"Modo interior":"Modo exterior")}
+function tema(t){document.documentElement.setAttribute("data-theme",t);ls("tema",t);pintaBanner()}
+function alternaTema(){var s=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(function(){tema(s)});else tema(s)}
+function actualizaInt(){var I=ST.int;I.f=$("#iF").value||I.f;I.veg=Math.max(1,num($("#iV").value,5));I.flo=Math.max(1,num($("#iFl").value,9));I.sec=Math.max(1,num($("#iS").value,12));I.cur=Math.max(1,num($("#iC").value,4));guarda();pintaPlan()}
+
+/* ═════ eventos ═════ */
+$$(".nt").forEach(function(b){b.onclick=function(){vista(b.dataset.v)}});
+$("#mInt").onclick=function(){setModo("int")};$("#mExt").onclick=function(){setModo("ext")};
+$("#btnTema").onclick=alternaTema;
+document.addEventListener("click",function(e){var b=e.target.closest("[data-info]");if(b){e.stopPropagation();abreInfo(b.dataset.info)}var d=e.target.closest("[data-del]");if(d){BIT=BIT.filter(function(r){return String(r.id)!==d.dataset.del});guarda();pintaBit();toast("Registro borrado")}});
+$("#dX").onclick=function(){$("#dlgInfo").close()};
+$("#dlgInfo").addEventListener("click",function(e){if(e.target===this)this.close()});
+$("#pTipo").onchange=function(){ST.ext.tipo=this.value;$("#pDesc").textContent=TIPOS[this.value].desc;guarda();pintaPlan();pintaAnio()};
+$("#pF").onchange=function(){if(this.value){ST.ext.f=this.value;guarda();pintaPlan()}};
+$("#pCub").onchange=function(){ST.ext.cub=this.checked;guarda();pintaPlan()};
+["#iF","#iV","#iFl","#iS","#iC"].forEach(function(s){$(s).addEventListener("change",actualizaInt)});
+$("#bIcs").onclick=function(){descargaICS();toast("Archivo .ics listo")};
+$("#bPrint").onclick=function(){window.print()};
+$("#bAdd").onclick=addBit;
+$("#bCopy").onclick=function(){var t=textoBit();if(!t){toast("No hay registros para copiar");return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast("Bitácora copiada")},function(){toast("No se pudo copiar")});else toast("Tu navegador no deja copiar")};
+$("#pillsEt").onclick=function(e){var b=e.target.closest(".pill");if(!b)return;$$("#pillsEt .pill").forEach(function(x){x.classList.toggle("on",x===b)});pintaEtapas(b.dataset.g)};
+$("#pillsCo").onclick=function(e){var b=e.target.closest(".pill");if(!b)return;$$("#pillsCo .pill").forEach(function(x){x.classList.toggle("on",x===b)});$$(".sec").forEach(function(s){s.hidden=(s.id!=="s-"+b.dataset.s)})};
+$("#pillsDg").onclick=function(e){var b=e.target.closest(".pill");if(!b)return;dgCat=b.dataset.c;pintaDiag()};
+$("#dQ").oninput=pintaDiag;$("#gQ").oninput=pintaGlos;
+$("#anTipo").onchange=function(){anTipo=this.value;pintaAnio()};
+$("#anCub").onchange=function(){anCub=this.checked;pintaAnio()};
+$("#rueda").onclick=function(e){var s=e.target.closest(".seg");if(s){anSel=+s.dataset.m;pintaRueda();pintaMesDet();pintaMatriz()}};
+$("#rueda").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){var s=e.target.closest(".seg");if(s){e.preventDefault();anSel=+s.dataset.m;pintaRueda();pintaMesDet();pintaMatriz();var n=$('#rueda .seg[data-m="'+anSel+'"]');if(n)n.focus()}}};
+$("#matriz").onclick=function(e){var b=e.target.closest(".cel");if(!b)return;var k=b.dataset.t,m=+b.dataset.m,y=H.getUTCFullYear(),d=new Date(Date.UTC(y,m,15));if(d<H)d=new Date(Date.UTC(y+1,m,15));anTipo=k;anSel=m;$("#anTipo").value=k;ST.ext.tipo=k;ST.ext.f=iso(d);ST.ext.cub=anCub;aplicaInputs();setModo("ext",true);vista("inicio");toast("Plan cargado: siembra el "+fmt(d))};
+var curvaOn=false;
+$("#curva").addEventListener("pointerdown",function(e){curvaOn=true;curvaLee(e)});
+$("#curva").addEventListener("pointermove",function(e){if(curvaOn||e.pointerType==="mouse")curvaLee(e)});
+window.addEventListener("pointerup",function(){curvaOn=false});
+["#cT","#cH"].forEach(function(s){$(s).oninput=pintaAire});$("#cE").onchange=pintaAire;
+$("#fH").oninput=pintaFrasco;
+["#lW","#lT"].forEach(function(s){$(s).oninput=pintaLed});$("#lHs").onchange=pintaLed;
+$("#sL").oninput=pintaSust;
+window.addEventListener("hashchange",function(){var v=location.hash.slice(1);if(VISTAS.indexOf(v)>-1)vista(v,true)});
+window.addEventListener("offline",function(){$("#avOff").classList.add("show");$("#bEstado").textContent="Sin conexión"});
+window.addEventListener("online",function(){$("#avOff").classList.remove("show");$("#bEstado").textContent="Funciona sin internet"});
+
+/* ═════ arranque ═════ */
+(function iniciar(){
+  var g=ls("tema");document.documentElement.setAttribute("data-theme",(g==="light"||g==="dark")?g:(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark"));
+  $("#bPinosP").setAttribute("d",pinosPath());estrellas();
+  $("#pTipo").innerHTML=Object.keys(TIPOS).map(function(k){return'<option value="'+k+'">'+TIPOS[k].n+'</option>'}).join("");
+  $("#anTipo").innerHTML=$("#pTipo").innerHTML;
+  $("#cE").innerHTML=Object.keys(CONFIG.AMBIENTE.DPV).map(function(k){return"<option"+(k==="Floración"?" selected":"")+">"+k+"</option>"}).join("");
+  $("#bF").value=iso(H);aplicaInputs();
+  pintaBanner();pintaFranja();pintaAnio();pintaAire();pintaFrasco();pintaLed();pintaSust();pintaDiag();pintaGlos();pintaSeg();pintaFuentes();
+  setModo(modo,true);
+  if(!navigator.onLine){$("#avOff").classList.add("show");$("#bEstado").textContent="Sin conexión"}
+  setInterval(pintaBanner,30000);
+  var hv=location.hash.slice(1);if(VISTAS.indexOf(hv)>-1&&hv!=="inicio")vista(hv,true);
+  if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js").catch(function(){})})}
+})();
+})();
+</script>
+<style>@keyframes dibuja{to{stroke-dashoffset:0}}</style>
+</body>
+</html>

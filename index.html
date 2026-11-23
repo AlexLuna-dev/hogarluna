@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220" id="themeColorMeta">
+<meta name="description" content="Accesos a las apps de la casa: clima, agua, huerto y cultivo.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hogar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Hogar Luna · Ocoyoacac</title>
+<style>
+:root{
+  --bg:#0b1220;--text:#e4ecf7;--muted:#9bb0c9;--soft:#6c819d;--border:rgba(140,175,220,.22);
+  --glass:rgba(16,28,48,.62);--glass-b:rgba(150,190,240,.18);--shadow:rgba(0,0,0,.45);
+  --gold:#f0b23d;--mesh1:rgba(80,140,220,.1);--mesh2:rgba(240,178,61,.06);
+  --sans:'Nunito Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Nunito',var(--sans);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#eaf1f9;--text:#10202f;--muted:#40607f;--soft:#6c88a6;--border:rgba(60,100,150,.28);
+  --glass:rgba(255,255,255,.72);--glass-b:rgba(255,255,255,.8);--shadow:rgba(40,80,130,.16);
+  --gold:#b9770e;--mesh1:rgba(60,120,200,.1);--mesh2:rgba(185,119,14,.06);color-scheme:light;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:background .6s,color .6s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 8% 6%,var(--mesh1),transparent),radial-gradient(ellipse 55% 50% at 92% 92%,var(--mesh2),transparent)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 clamp(14px,3vw,24px) calc(40px + env(safe-area-inset-bottom))}
+
+/* banner */
+.banner{position:relative;margin:0 calc(-1*clamp(14px,3vw,24px)) 22px;height:clamp(200px,42vw,270px);border-radius:0 0 30px 30px;overflow:hidden;background:linear-gradient(165deg,#0e2840,#1a4868 60%,#2868a0);transition:background .9s;box-shadow:0 14px 44px rgba(0,0,0,.3);--far:#2c5072;--mid:#1c3b57;--near:#0b1e30;--nieve:rgba(245,250,255,.8);--niebla:rgba(210,232,250,.2)}
+.banner[data-fase="alba"]{--far:#4b2c55;--mid:#2e1b3f;--near:#140b22;--nieve:rgba(255,214,200,.6);--niebla:rgba(255,190,170,.16)}
+.banner[data-fase="manana"]{--far:#2b4b6c;--mid:#1b3552;--near:#0b1d31;--nieve:rgba(255,236,214,.7)}
+.banner[data-fase="atardecer"]{--far:#5b2b48;--mid:#35183a;--near:#160a20;--nieve:rgba(255,196,160,.65);--niebla:rgba(255,170,130,.15)}
+.banner[data-fase="crepusculo"]{--far:#221a3e;--mid:#16112c;--near:#0a0819;--nieve:rgba(200,190,240,.45)}
+.banner[data-fase="noche"]{--far:#0e1d36;--mid:#0a1528;--near:#060d1b;--nieve:rgba(220,236,250,.5);--niebla:rgba(170,205,235,.14)}
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.banner[data-fase="noche"] .stars,.banner[data-fase="crepusculo"] .stars,.banner[data-fase="alba"] .stars{opacity:1}
+.st{position:absolute;border-radius:50%;background:#d6e8fa;animation:tw var(--d,3s) infinite var(--dl,0s)}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:.95}}
+.sol{position:absolute;width:clamp(28px,4vw,40px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);opacity:0;background:radial-gradient(circle at 40% 38%,#fffbe8,#ffe6a3 45%,#ffc25e);box-shadow:0 0 36px 12px rgba(255,200,110,.28),0 0 90px 30px rgba(255,190,100,.1);transition:left 2s,top 2s,opacity 1.2s}
+.luna{position:absolute;right:clamp(70px,14vw,130px);top:22px;width:34px;height:34px;border-radius:50%;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 36% 36%,#f2f8fd,#aac8e6);box-shadow:0 0 24px rgba(170,200,232,.3)}
+.banner[data-fase="noche"] .luna,.banner[data-fase="crepusculo"] .luna,.banner[data-fase="alba"] .luna{opacity:1}
+.paisaje{position:absolute;inset:auto 0 0 0;height:60%;pointer-events:none}
+.paisaje svg{position:absolute;left:0;bottom:0;width:100%}
+.paisaje path{transition:fill 1.4s}
+.niebla{position:absolute;left:-10%;right:-10%;bottom:-4%;height:36%;background:linear-gradient(180deg,transparent,var(--niebla) 45%,transparent);filter:blur(6px);animation:nb 24s ease-in-out infinite alternate}
+@keyframes nb{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+.bcont{position:absolute;inset:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;padding:max(16px,env(safe-area-inset-top)) clamp(16px,4vw,30px) 0}
+.eyebrow{font-size:.78rem;font-weight:700;color:#9fc8ee}
+h1{font-family:var(--disp);font-weight:900;font-size:clamp(2rem,8vw,3.1rem);letter-spacing:-1.2px;line-height:1;margin-top:6px;background:linear-gradient(140deg,#f2f8ff 20%,#9fd0f6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 16px rgba(0,0,0,.3))}
+.bsub{font-size:.8rem;color:#8db6dc;margin-top:6px}
+.bder{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.hora{font-family:var(--disp);font-weight:300;font-size:clamp(1.6rem,6vw,2.4rem);color:#bcd9f4;font-variant-numeric:tabular-nums}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(160,200,240,.3);background:rgba(8,18,34,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#bcd9f4;font-size:19px;cursor:pointer;transition:transform .15s}
+.iconbtn:active{transform:scale(.92)}
+
+/* tarjetas */
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+@keyframes in{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.app{--ac:#62c0f0;position:relative;display:flex;gap:16px;align-items:center;min-height:116px;padding:18px 20px;border-radius:24px;text-decoration:none;color:inherit;overflow:hidden;background:var(--glass);border:1px solid var(--glass-b);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 6px 22px var(--shadow);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);transition:transform .25s cubic-bezier(.34,1.4,.64,1),box-shadow .3s;animation:in .55s cubic-bezier(.34,1.4,.64,1) both;animation-delay:calc(var(--i)*80ms)}
+.app::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--ac),transparent 120%);opacity:.9}
+.app::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--ac),transparent 70%);opacity:.18}
+@media(hover:hover){.app:hover{transform:translateY(-4px);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 14px 36px var(--shadow)}}
+.app:active{transform:scale(.97)}
+.app img{width:68px;height:68px;border-radius:18px;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.app h2{font-family:var(--disp);font-weight:900;font-size:1.2rem;letter-spacing:-.3px}
+.app p{font-size:.84rem;color:var(--muted);line-height:1.4;margin-top:3px}
+.app .go{margin-left:auto;color:var(--ac);font-size:1.5rem;flex:none;transition:transform .25s}
+@media(hover:hover){.app:hover .go{transform:translateX(4px)}}
+.pie{margin-top:22px;padding:16px 18px;border-radius:18px;border:1px dashed var(--border);font-size:.84rem;line-height:1.55;color:var(--muted)}
+.pie b{color:var(--text)}
+.pie ul{margin:6px 0 0 18px}
+.fecha{font-size:.8rem;color:var(--soft);margin:0 2px 12px;font-weight:700}
+@media print{.banner,.iconbtn{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="banner" id="banner" data-fase="dia">
+  <div class="stars" id="stars"></div>
+  <div class="luna"></div>
+  <div class="sol" id="sol"></div>
+  <div class="paisaje" aria-hidden="true">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" height="100%"><path style="fill:var(--far)" d="M0 120V80C80 72 150 76 230 68S360 71 430 63 585 47 640 36 702 19 732 14L748 19 763 12 781 17C822 25 852 37 902 47S1040 57 1100 65 1180 69 1200 71V120Z"/><path style="fill:var(--nieve)" d="M714 21C724 16 730 14 732 14L748 19 763 12 781 17C788 19 796 22 802 25 790 24 784 27 776 24 768 28 760 23 752 27 744 23 736 28 728 24 722 26 718 24 714 21Z"/></svg>
+    <svg viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice" height="62%"><path style="fill:var(--mid)" d="M0 80V42C100 32 180 48 280 40S440 22 540 30 700 48 800 42 980 24 1080 32 1180 40 1200 38V80Z"/></svg>
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="xMidYMax slice" height="42%"><path id="pinos" style="fill:var(--near)" d=""/></svg>
+    <div class="niebla"></div>
+  </div>
+  <div class="bcont">
+    <div><div class="eyebrow">Ocoyoacac · 2,750 msnm</div><h1>Hogar Luna</h1><div class="bsub" id="bsub">Tus apps de la casa</div></div>
+    <div class="bder"><button class="iconbtn" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">◐</button><div class="hora" id="hora">--:--</div></div>
+  </div>
+</header>
+
+<div class="fecha" id="fecha"></div>
+<nav class="grid" aria-label="Apps de la casa">
+  <a class="app" style="--i:0;--ac:#62c0f0" href="cielo/"><img src="cielo/icons/icon-192.png" alt="" width="68" height="68"><div><h2>Cielo</h2><p>Clima de la casa: temperatura, humedad, moho y confort.</p></div><span class="go" aria-hidden="true">›</span></a>
+  <a class="app" style="--i:1;--ac:#4db8e0" href="tinaco/"><img src="tinaco/icons/icon-192.png" alt="" width="68" height="68"><div><h2>Tinaco</h2><p>Nivel del agua, consumo y fugas.</p></div><span class="go" aria-hidden="true">›</span></a>
+  <a class="app" style="--i:2;--ac:#9acd5a" href="huerto/"><img src="huerto/icons/icon-192.png" alt="" width="68" height="68"><div><h2>Huerto</h2><p>Qué sembrar y cuándo, con heladas, secas y lluvias.</p></div><span class="go" aria-hidden="true">›</span></a>
+  <a class="app" style="--i:3;--ac:#62d891" href="calendario/"><img src="calendario/icons/icon-192.png" alt="" width="68" height="68"><div><h2>Calendario de cultivo</h2><p>Ciclo, año, calculadoras y bitácora.</p></div><span class="go" aria-hidden="true">›</span></a>
+</nav>
+<aside class="pie">
+  <b>Instálalas en el teléfono.</b> Abre una app y usa "Agregar a la pantalla de inicio". Cada una se instala por separado y se abre sola.
+  <ul><li>Cielo y Tinaco necesitan internet para mostrar datos en vivo.</li><li>Huerto y Calendario funcionan sin conexión después de la primera visita.</li></ul>
+</aside>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function fase(h){return h>=5&&h<7?"alba":h>=7&&h<9?"manana":h>=9&&h<17?"dia":h>=17&&h<19?"atardecer":h>=19&&h<21?"crepusculo":"noche"}
+var G={alba:"linear-gradient(165deg,#1a0a2e,#5a2050 35%,#c86030 65%,#e89840)",manana:"linear-gradient(165deg,#0a1e38,#1a3a58 50%,#c87830 80%,#e8a840)",dia:"linear-gradient(165deg,#0e2840,#1a4868 60%,#2868a0)",atardecer:"linear-gradient(165deg,#180828,#5a1838 35%,#c84820 60%,#e86818)",crepusculo:"linear-gradient(165deg,#0a0818,#1a1030 50%,#28184a)",noche:"linear-gradient(165deg,#030814,#060e20 50%,#0a1428)"};
+var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function pinos(){var s=11,x,p="",r=function(){s=(s*9301+49297)%233280;return s/233280};for(x=-10;x<1210;x+=7+r()*9){var h=14+r()*40,w=3+h*.17;p+="M"+(x-w).toFixed(1)+" 60L"+x.toFixed(1)+" "+(60-h).toFixed(1)+"L"+(x+w).toFixed(1)+" 60Z"}return p+"M0 60V52H1200V60Z"}
+function pinta(){
+  var n=new Date(),h=n.getHours(),m=n.getMinutes(),b=$("#banner"),f=fase(h),t=h+m/60,fr=(t-6)/13,sol=$("#sol");
+  b.setAttribute("data-fase",f);b.style.background=G[f];
+  $("#hora").textContent=("0"+h).slice(-2)+":"+("0"+m).slice(-2);
+  $("#fecha").textContent=DIAS[n.getDay()].charAt(0).toUpperCase()+DIAS[n.getDay()].slice(1)+" "+n.getDate()+" de "+MES[n.getMonth()];
+  $("#bsub").textContent=h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches";
+  if(fr>=0&&fr<=1){sol.style.opacity="1";sol.style.left=(8+fr*78)+"%";sol.style.top=(64-Math.sin(fr*Math.PI)*46)+"%"}else sol.style.opacity="0";
+  $("#themeColorMeta").setAttribute("content",document.documentElement.getAttribute("data-theme")==="dark"?"#0b1220":"#eaf1f9");
+}
+function tema(t){document.documentElement.setAttribute("data-theme",t);ls("tema",t);pinta()}
+$("#tema").onclick=function(){var s=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.startViewTransition(function(){tema(s)});else tema(s)};
+var g=ls("tema");document.documentElement.setAttribute("data-theme",(g==="light"||g==="dark")?g:(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark"));
+$("#pinos").setAttribute("d",pinos());
+var st=$("#stars"),i,e,z;for(i=0;i<60;i++){e=document.createElement("div");e.className="st";z=Math.random()*1.8+.4;e.style.cssText="width:"+z+"px;height:"+z+"px;top:"+Math.random()*68+"%;left:"+Math.random()*100+"%;--d:"+(Math.random()*3+2).toFixed(1)+"s;--dl:"+(Math.random()*4).toFixed(1)+"s";st.appendChild(e)}
+pinta();setInterval(pinta,30000);
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js").catch(function(){})})}
+})();
+</script>
+</body>
+</html>
