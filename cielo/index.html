@@ -1983,7 +1983,7 @@ async function cargarHorasLuz() {
   const ahora=new Date(), mx=new Date(ahora.getTime()+(ahora.getTimezoneOffset()+(-6*60))*60000);
   let inicio6am=new Date(Date.UTC(mx.getFullYear(),mx.getMonth(),mx.getDate(),12,0,0));
   if (ahora<inicio6am) inicio6am=new Date(inicio6am.getTime()-86400000);
-  const query='from(bucket:"'+INFLUX_BUCKET+'") |> range(start: '+inicio6am.toISOString()+') |> filter(fn:(r) => r._measurement == "clima" and r._field == "luz") |> filter(fn:(r) => r._value > '+umbral+') |> count()';
+  const query='from(bucket:"'+INFLUX_BUCKET+'") |> range(start: '+inicio6am.toISOString()+') |> filter(fn:(r) => r._measurement == "clima" and (not exists r.estacion or r.estacion == "interior") and r._field == "luz") |> filter(fn:(r) => r._value > '+umbral+') |> count()';
   try {
     const resp=await fetch(INFLUX_URL+'/api/v2/query?org='+encodeURIComponent(INFLUX_ORG),{method:'POST',headers:{'Authorization':'Token '+INFLUX_TOKEN,'Content-Type':'application/vnd.flux','Accept':'application/csv'},body:query});
     if (!resp.ok) { actualizarHLU(null,meta,umbral); return; }
@@ -2045,7 +2045,7 @@ function actualizarMinMaxHoy(prefijo, minV, maxV, dec) {
 async function cargarMinMaxHoy() {
   const inicio=inicioDiaLocal();
   const filtroCampos='r._field=="temperatura" or r._field=="humedad" or r._field=="presion"';
-  const base=`from(bucket:"${INFLUX_BUCKET}") |> range(start: ${inicio.toISOString()}) |> filter(fn:(r) => r._measurement == "clima" and (${filtroCampos})) |> group(columns:["_field"])`;
+  const base=`from(bucket:"${INFLUX_BUCKET}") |> range(start: ${inicio.toISOString()}) |> filter(fn:(r) => r._measurement == "clima" and (not exists r.estacion or r.estacion == "interior") and (${filtroCampos})) |> group(columns:["_field"])`;
   const qMin=base+' |> min()', qMax=base+' |> max()';
   try {
     const [rMin,rMax]=await Promise.all([qMin,qMax].map(q=>fetch(`${INFLUX_URL}/api/v2/query?org=${encodeURIComponent(INFLUX_ORG)}`,{method:'POST',headers:{'Authorization':'Token '+INFLUX_TOKEN,'Content-Type':'application/vnd.flux','Accept':'application/csv'},body:q})));
@@ -2073,7 +2073,7 @@ async function cargarHorasFrio(metaHoras) {
   const el=document.getElementById('vhorasfrio'), lbl=document.getElementById('horasfrioLbl');
   if (!el) return;
   const inicio=inicioTemporadaFrio();
-  const query='from(bucket:"'+INFLUX_BUCKET+'") |> range(start: '+inicio.toISOString()+') |> filter(fn:(r) => r._measurement == "clima" and r._field == "temperatura") |> filter(fn:(r) => r._value <= 7.0) |> count()';
+  const query='from(bucket:"'+INFLUX_BUCKET+'") |> range(start: '+inicio.toISOString()+') |> filter(fn:(r) => r._measurement == "clima" and (not exists r.estacion or r.estacion == "interior") and r._field == "temperatura") |> filter(fn:(r) => r._value <= 7.0) |> count()';
   try {
     const resp=await fetch(INFLUX_URL+'/api/v2/query?org='+encodeURIComponent(INFLUX_ORG),{method:'POST',headers:{'Authorization':'Token '+INFLUX_TOKEN,'Content-Type':'application/vnd.flux','Accept':'application/csv'},body:query});
     if (!resp.ok) { el.textContent='-- h'; if(lbl) lbl.textContent='Sin datos de InfluxDB'; return; }
@@ -2889,7 +2889,7 @@ async function cargarHistorial(rango, btn) {
     document.getElementById('hist-charts').style.display = 'none';
     document.getElementById('miniWrap').style.display = 'none';
   }
-  const query = `from(bucket:"${INFLUX_BUCKET}") |> range(start:-${rango}) |> filter(fn:(r)=>r._measurement=="clima") |> filter(fn:(r)=>r._field=="temperatura" or r._field=="humedad" or r._field=="suelo" or r._field=="luz" or r._field=="presion") |> aggregateWindow(every:${intervalo(rango)},fn:mean,createEmpty:false)`;
+  const query = `from(bucket:"${INFLUX_BUCKET}") |> range(start:-${rango}) |> filter(fn:(r)=>r._measurement=="clima" and (not exists r.estacion or r.estacion == "interior")) |> filter(fn:(r)=>r._field=="temperatura" or r._field=="humedad" or r._field=="suelo" or r._field=="luz" or r._field=="presion") |> aggregateWindow(every:${intervalo(rango)},fn:mean,createEmpty:false)`;
   try {
     const resp = await fetch(`${INFLUX_URL}/api/v2/query?org=${encodeURIComponent(INFLUX_ORG)}`, {method:'POST', headers:{'Authorization':'Token '+INFLUX_TOKEN,'Content-Type':'application/vnd.flux','Accept':'application/csv'}, body:query});
     if (!resp.ok) { if (!refresco) document.getElementById('hist-loading').textContent = 'Error ('+resp.status+')'; return; }
@@ -3640,7 +3640,7 @@ async function cargarCasa(forzar) {
   if (casaDatos.cargando || (!forzar && Date.now()-casaDatos.ts < 5*60000)) return;
   casaDatos.cargando = true;
   try {
-    const q = `from(bucket:"${INFLUX_BUCKET}") |> range(start:-30d) |> filter(fn:(r)=>r._measurement=="clima") |> filter(fn:(r)=>r._field=="temperatura" or r._field=="humedad") |> aggregateWindow(every:1h,fn:mean,createEmpty:false)`;
+    const q = `from(bucket:"${INFLUX_BUCKET}") |> range(start:-30d) |> filter(fn:(r)=>r._measurement=="clima" and (not exists r.estacion or r.estacion == "interior")) |> filter(fn:(r)=>r._field=="temperatura" or r._field=="humedad") |> aggregateWindow(every:1h,fn:mean,createEmpty:false)`;
     const pI = fetch(INFLUX_URL+'/api/v2/query?org='+encodeURIComponent(INFLUX_ORG), {method:'POST', headers:{'Authorization':'Token '+INFLUX_TOKEN,'Content-Type':'application/vnd.flux','Accept':'application/csv'}, body:q})
       .then(r => r.ok ? r.text() : Promise.reject(r.status)).then(txt => {
         const {labels, temps, hums} = parsearFluxClima(txt);
