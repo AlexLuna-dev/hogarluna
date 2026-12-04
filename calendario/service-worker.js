@@ -1,5 +1,5 @@
 /* Service worker de Calendario de cultivo. Sube CACHE_NAME cuando cambie index.html. */
-const CACHE_NAME = 'hogar-calendario-v1';
+const CACHE_NAME = 'hogar-calendario-v2';
 const PRECACHE = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 const EXTERNOS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 self.addEventListener('install', function (e) {
