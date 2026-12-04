@@ -1,5 +1,5 @@
 /* Service worker de Estación Tinaco. Sube CACHE_NAME cuando cambie index.html. */
-const CACHE_NAME = 'hogar-tinaco-v2';
+const CACHE_NAME = 'hogar-tinaco-v3';
 const PRECACHE = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 const EXTERNOS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 self.addEventListener('install', function (e) {
